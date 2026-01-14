@@ -1,0 +1,106 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: curly-cucumber-alm-support-prod-backend-deployment
+  namespace: ci-iws
+  labels:
+    app: curly-cucumber-alm-support-prod
+    app.kubernetes.io/part-of: curly-cucumber-alm-support-prod
+    app.openshift.io/runtime: nodejs
+    template: curly-cucumber-alm-support-prod-frontend-backend
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"curly-cucumber-alm-support-prod-backend:stable"},"fieldPath":"spec.template.spec.containers[?(@.name==\"curly-cucumber-alm-support-prod-backend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: curly-cucumber-alm-support-prod-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: curly-cucumber-alm-support-prod-backend
+    spec:
+      containers:
+        - env:
+            - name: DB_CONNECTION_STRING
+              valueFrom:
+                configMapKeyRef:
+                  key: DB_CONNECTION_STRING
+                  name: curly-cucumber-alm-support-prod
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  key: NODE_ENV
+                  name: curly-cucumber-alm-support-prod
+            - name: AD_SERVICE_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: AD_SERVICE_URL
+                  name: adservice-base-url
+            - name: AD_SERVICE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: apiKey
+                  name: adservice-api-key
+            - name: no_proxy
+              value: adservice-ci-iws.apps.de3pro.osh.ipz001.internal.bosch.cloud,alm-workitem-api-ci-iws.apps.de3pro.osh.ipz001.internal.bosch.cloud,curly-cucumber-prod-workitem-service.apps.de3pro.osh.ipz001.internal.bosch.cloud
+          envFrom:
+            - configMapRef:
+                name: curly-cucumber-alm-support-prod
+            - secretRef:
+                name: iws-auth-secret
+            - secretRef:
+                name: curly-cucumber-work-item-service-prod
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/curly-cucumber-alm-support-prod-backend@sha256:79d5a10507552f59d1814cccfec4aeaf07aae37b89c92c77a0633f0d85f15025
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: curly-cucumber-alm-support-prod-backend
+          ports:
+            - containerPort: 3030
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 100m
+              memory: 200Mi
+            requests:
+              cpu: 50m
+              memory: 100Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /packages/prototypes/CurlyCucumber/api/src/data_import/data/
+              name: generic-pvc
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsUser: 92680
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: generic-pvc
+          persistentVolumeClaim:
+            claimName: generic-pvc

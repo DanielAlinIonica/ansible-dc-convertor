@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mav-dev-mavdev-603-db-deployment
+  namespace: ci-iws
+  labels:
+    app: mavdev-603
+    app.kubernetes.io/part-of: mav-dev-mavdev-603
+    app.openshift.io/runtime: mysql-database
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"mav-dev-mavdev-603-db:stable"},"fieldPath":"spec.template.spec.containers[?(@.name==\"mav-dev-mavdev-603-db\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: mav-dev-mavdev-603-backend
+      name: mav-dev-mavdev-603-db
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        app: mav-dev-mavdev-603-backend
+        name: mav-dev-mavdev-603-db
+    spec:
+      containers:
+        - env:
+            - name: MYSQL_USER
+              valueFrom:
+                secretKeyRef:
+                  key: database-user
+                  name: mav-dev-mavdev-603-db
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: database-password
+                  name: mav-dev-mavdev-603-db
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: database-root-password
+                  name: mav-dev-mavdev-603-db
+            - name: MYSQL_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  key: database-name
+                  name: mav-dev-mavdev-603-db
+          image: image-registry.openshift-image-registry.svc:5000/openshift/mysql@sha256:c6edc9920c6038890d77d1daa135b7ae4a5a7fe2213b168dbc12311de0445791
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 300
+            periodSeconds: 10
+            successThreshold: 1
+            tcpSocket:
+              port: 3306
+            timeoutSeconds: 1
+          name: mysql
+          ports:
+            - containerPort: 3306
+              protocol: TCP
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -i
+                - -c
+                - MYSQL_PWD="$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u $MYSQL_USER -D $MYSQL_DATABASE -e 'SELECT 1'
+            failureThreshold: 3
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 300m
+              memory: 512Mi
+            requests:
+              cpu: 50m
+              memory: 512Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /var/lib/mysql/data
+              name: mav-dev-mavdev-603-db-data
+            - mountPath: /etc/my.cnf.d/mav.custom.cnf
+              name: mav-dev-mavdev-603-mysql-custom-config
+              subPath: mav.custom.cnf
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: mav-dev-mavdev-603-db-data
+          persistentVolumeClaim:
+            claimName: mav-dev-mavdev-603-db
+        - configMap:
+            defaultMode: 420
+            items:
+              - key: mav.custom.cnf
+                path: mav.custom.cnf
+            name: mav-dev-mavdev-603-mysql-custom-config
+          name: mav-dev-mavdev-603-mysql-custom-config

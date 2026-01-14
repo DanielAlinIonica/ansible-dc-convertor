@@ -1,0 +1,12 @@
+---
+- block:
+    # - include_tasks: get_dc.yml
+    - include_tasks: check_dc.yml
+    - include_tasks: backup_dc.yml
+    - include_tasks: convert_dc.yml
+    - include_tasks: apply_new_deployment.yml
+    - include_tasks: scale_up_deployment.yml
+    - include_tasks: wait_for_deployment.yml
+    - include_tasks: scale_down_dc.yml
+  rescue:
+    - include_tasks: rollback.yml

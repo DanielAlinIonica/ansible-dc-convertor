@@ -1,0 +1,120 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: romantic-rambutan-prod-backend-deployment
+  namespace: ci-iws
+  labels:
+    app: romantic-rambutan-prod
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: romantic-rambutan-prod
+    app.openshift.io/runtime: nodejs
+    env-type: prod
+    template: romantic-rambutan-prod
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"romantic-rambutan-prod-backend:stable"},"fieldPath":"spec.template.spec.containers[?(@.name==\"romantic-rambutan-prod-backend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: romantic-rambutan-prod-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: romantic-rambutan-prod-backend
+    spec:
+      containers:
+        - env:
+            - name: DB_CONNECTION_STRING
+              valueFrom:
+                configMapKeyRef:
+                  key: DB_CONNECTION_STRING
+                  name: romantic-rambutan-prod
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  key: NODE_ENV
+                  name: romantic-rambutan-prod
+            - name: no_proxy
+              value: '*.bosch.com,iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud,iws-api-key-interceptor-prod-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud,awkward-aardvark-prod-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud,nifty-nutmeg-prod-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud'
+            - name: LOG_LEVEL
+              value: debug
+            - name: DEBUG
+              value: knex:client,knex:tx
+            - name: INCUBATOR_API_GATEWAY_INTERNAL
+              value: https://iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud/iws-incubator/api/internal
+          envFrom:
+            - configMapRef:
+                name: romantic-rambutan-prod
+            - secretRef:
+                name: iws-auth-secret
+            - secretRef:
+                name: beat-oracle
+            - configMapRef:
+                name: logstash-connection
+            - secretRef:
+                name: incubator-api-prod
+            - secretRef:
+                name: solace-prod
+            - configMapRef:
+                name: common-api-config
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/romantic-rambutan-prod-backend@sha256:f7989c4382599a1cf32b741c53c7dbcf3dd0cfc44df8e113d047c5e8fee4e002
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 300
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: romantic-rambutan-prod-backend
+          ports:
+            - containerPort: 3030
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 800m
+              memory: 2Gi
+            requests:
+              cpu: 400m
+              memory: 800m
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /etc/ssl/certs/injected/
+              name: bosch-ca-volume
+              readOnly: true
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsUser: 92680
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: generic-pvc
+          persistentVolumeClaim:
+            claimName: generic-pvc
+        - configMap:
+            defaultMode: 420
+            items:
+              - key: Bosch-CA-DE.crt
+                path: Bosch-CA-DE.crt
+            name: bosch-ca-de-config
+          name: bosch-ca-volume

@@ -1,0 +1,157 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","metadata":{"annotations":{},"labels":{"app":"laughing-lemon-prod","app.kubernetes.io/part-of":"laughing-lemon-prod","app.openshift.io/runtime":"nodejs","env-type":"prod","template":"laughing-lemon-prod-frontend-backend"},"name":"laughing-lemon-prod-backend","namespace":"ci-iws"},"spec":{"replicas":1,"revisionHistoryLimit":10,"selector":{"deploymentconfig":"laughing-lemon-prod-backend"},"strategy":{"activeDeadlineSeconds":21600,"resources":{},"rollingParams":{"intervalSeconds":1,"maxSurge":"25%","maxUnavailable":"25%","timeoutSeconds":600,"updatePeriodSeconds":1},"type":"Rolling"},"template":{"metadata":{"labels":{"deploymentconfig":"laughing-lemon-prod-backend"}},"spec":{"containers":[{"env":[{"name":"DB_CONNECTION_STRING","valueFrom":{"configMapKeyRef":{"key":"DB_CONNECTION_STRING","name":"laughing-lemon-prod"}}},{"name":"NODE_ENV","valueFrom":{"configMapKeyRef":{"key":"NODE_ENV","name":"laughing-lemon-prod"}}}],"envFrom":[{"configMapRef":{"name":"laughing-lemon-prod"}}],"image":"laughing-lemon-prod-backend:latest","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":3030,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":50,"successThreshold":1,"timeoutSeconds":1},"name":"laughing-lemon-prod-backend","ports":[{"containerPort":3030,"protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":3030,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1},"resources":{"limits":{"cpu":"50m","memory":"200Mi"},"requests":{"cpu":"10m","memory":"100Mi"}},"volumeMounts":[{"mountPath":"/packages/prototypes/LaughingLemon/api/src/data_import/data/","name":"generic-pvc"}]}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{"runAsUser":92680},"terminationGracePeriodSeconds":30,"volumes":[{"name":"generic-pvc","persistentVolumeClaim":{"claimName":"generic-pvc"}}]}},"test":false,"triggers":[{"imageChangeParams":{"automatic":true,"containerNames":["laughing-lemon-prod-backend"],"from":{"kind":"ImageStreamTag","name":"laughing-lemon-prod-backend:latest"}},"type":"ImageChange"},{"type":"ConfigChange"}]},"status":{"availableReplicas":0,"latestVersion":0,"observedGeneration":0,"replicas":0,"unavailableReplicas":0,"updatedReplicas":0}}
+
+            '
+    creationTimestamp: '2023-08-29T08:05:11Z'
+    generation: 55
+    labels:
+        app: laughing-lemon-prod
+        app.kubernetes.io/part-of: laughing-lemon-prod
+        app.openshift.io/runtime: nodejs
+        env-type: prod
+        template: laughing-lemon-prod-frontend-backend
+    name: laughing-lemon-prod-backend
+    namespace: ci-iws
+    resourceVersion: '3436221156'
+    uid: bb92be8d-6525-4f83-ad2f-de835e48f6d3
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: laughing-lemon-prod-backend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: laughing-lemon-prod-backend
+        spec:
+            containers:
+            -   env:
+                -   name: DB_CONNECTION_STRING
+                    valueFrom:
+                        configMapKeyRef:
+                            key: DB_CONNECTION_STRING
+                            name: laughing-lemon-prod
+                -   name: NODE_ENV
+                    valueFrom:
+                        configMapKeyRef:
+                            key: NODE_ENV
+                            name: laughing-lemon-prod
+                -   name: no_proxy
+                    value: '*.bosch.com,iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud,iws-api-key-interceptor-prod-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud'
+                -   name: VUE_APP_MANAGEMENT_RELEASE_FRONTEND_URL
+                    value: https://rb-wam.bosch.com/beqs/management-release
+                envFrom:
+                -   configMapRef:
+                        name: laughing-lemon-prod
+                -   secretRef:
+                        name: iws-auth-secret
+                -   configMapRef:
+                        name: common-api-config
+                -   secretRef:
+                        name: incubator-api-prod
+                -   secretRef:
+                        name: solace-prod
+                image: image-registry.openshift-image-registry.svc:5000/ci-iws/laughing-lemon-prod-backend@sha256:cbfb060a7ac4ccb8737c805ee6fbf491b6d5e5e4c7c2eacfb0c0cc346ae82900
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: laughing-lemon-prod-backend
+                ports:
+                -   containerPort: 3030
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 200m
+                        memory: 500Mi
+                    requests:
+                        cpu: 10m
+                        memory: 80Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /packages/prototypes/LaughingLemon/api/src/data_import/data/
+                    name: generic-pvc
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext:
+                runAsUser: 92680
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   name: generic-pvc
+                persistentVolumeClaim:
+                    claimName: generic-pvc
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - laughing-lemon-prod-backend
+            from:
+                kind: ImageStreamTag
+                name: laughing-lemon-prod-backend:stable
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/laughing-lemon-prod-backend@sha256:cbfb060a7ac4ccb8737c805ee6fbf491b6d5e5e4c7c2eacfb0c0cc346ae82900
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-12-10T16:15:00Z'
+        lastUpdateTime: '2025-12-10T16:15:00Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    -   lastTransitionTime: '2025-12-16T10:42:40Z'
+        lastUpdateTime: '2025-12-16T10:42:44Z'
+        message: replication controller "laughing-lemon-prod-backend-51" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    details:
+        causes:
+        -   imageTrigger:
+                from:
+                    kind: DockerImage
+                    name: image-registry.openshift-image-registry.svc:5000/ci-iws/laughing-lemon-prod-backend@sha256:cbfb060a7ac4ccb8737c805ee6fbf491b6d5e5e4c7c2eacfb0c0cc346ae82900
+            type: ImageChange
+        message: image change
+    latestVersion: 51
+    observedGeneration: 55
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

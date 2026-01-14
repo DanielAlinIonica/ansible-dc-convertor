@@ -1,0 +1,154 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        app.openshift.io/connects-to: '[{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","name":"iws-authentication-service-prod-db"}]'
+        kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","metadata":{"annotations":{"app.openshift.io/connects-to":"[{\"apiVersion\":\"apps.openshift.io/v1\",\"kind\":\"DeploymentConfig\",\"name\":\"iws-authentication-service-prod-db\"}]"},"labels":{"app":"iws-authentication-service-prod","app.kubernetes.io/part-of":"iws-authentication-service-prod","app.openshift.io/runtime":"nodejs","template":"iws-authentication-service-backend"},"name":"iws-authentication-service-prod-backend","namespace":"ci-iws"},"spec":{"replicas":1,"revisionHistoryLimit":10,"selector":{"deploymentconfig":"iws-authentication-service-prod-backend"},"strategy":{"activeDeadlineSeconds":21600,"resources":{},"rollingParams":{"intervalSeconds":1,"maxSurge":"25%","maxUnavailable":"25%","timeoutSeconds":600,"updatePeriodSeconds":1},"type":"Rolling"},"template":{"metadata":{"labels":{"deploymentconfig":"iws-authentication-service-prod-backend"}},"spec":{"containers":[{"env":[{"name":"DB_CONNECTION_STRING","valueFrom":{"configMapKeyRef":{"key":"DB_CONNECTION_STRING","name":"iws-authentication-service-prod"}}},{"name":"NODE_ENV","valueFrom":{"configMapKeyRef":{"key":"NODE_ENV","name":"iws-authentication-service-prod"}}}],"envFrom":[{"configMapRef":{"name":"iws-authentication-service-prod"}}],"image":"iws-authentication-service-prod-backend:latest","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":3030,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":50,"successThreshold":1,"timeoutSeconds":1},"name":"iws-authentication-service-prod-backend","ports":[{"containerPort":3030,"protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":3030,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1},"resources":{"limits":{"cpu":"120m","memory":"200Mi"},"requests":{"cpu":"80m","memory":"100Mi"}}}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{"runAsUser":92680},"terminationGracePeriodSeconds":30}},"test":false,"triggers":[{"imageChangeParams":{"automatic":true,"containerNames":["iws-authentication-service-prod-backend"],"from":{"kind":"ImageStreamTag","name":"iws-authentication-service-prod-backend:latest"}},"type":"ImageChange"},{"type":"ConfigChange"}]},"status":{"availableReplicas":0,"latestVersion":0,"observedGeneration":0,"replicas":0,"unavailableReplicas":0,"updatedReplicas":0}}
+
+            '
+    creationTimestamp: '2023-06-22T10:47:59Z'
+    generation: 52
+    labels:
+        app: iws-authentication-service-prod
+        app.kubernetes.io/part-of: iws-authentication-service-prod
+        app.openshift.io/runtime: nodejs
+        template: iws-authentication-service-backend
+    name: iws-authentication-service-prod-backend
+    namespace: ci-iws
+    resourceVersion: '3403958826'
+    uid: f9f80521-cd05-4be0-ae92-5a51bfb5f367
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: iws-authentication-service-prod-backend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: iws-authentication-service-prod-backend
+        spec:
+            containers:
+            -   env:
+                -   name: DB_CONNECTION_STRING
+                    valueFrom:
+                        configMapKeyRef:
+                            key: DB_CONNECTION_STRING
+                            name: iws-authentication-service-prod
+                -   name: NODE_ENV
+                    valueFrom:
+                        configMapKeyRef:
+                            key: NODE_ENV
+                            name: iws-authentication-service-prod
+                -   name: DEBUG
+                    value: '*'
+                envFrom:
+                -   configMapRef:
+                        name: iws-authentication-service-prod
+                -   secretRef:
+                        name: iws-auth-secret
+                image: image-registry.openshift-image-registry.svc:5000/ci-iws/iws-authentication-service-prod-backend@sha256:3a840dc02c5dd4740b4cb031ea374afcda059c90220c6a76de9187cff9e82e61
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: iws-authentication-service-prod-backend
+                ports:
+                -   containerPort: 3030
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 600m
+                        memory: 600Mi
+                    requests:
+                        cpu: 50m
+                        memory: 200Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: packages/common-services/IwsAuthenticationService/api/config/production.json
+                    name: iws-authentication-service-prod
+                    subPath: production.json
+                -   mountPath: packages/common-services/IwsAuthenticationService/api/migrationTemplates/generated
+                    name: generated-migrations
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext:
+                runAsUser: 92680
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: production.json
+                        path: production.json
+                    name: iws-authentication-service-prod
+                name: iws-authentication-service-prod
+            -   emptyDir: {}
+                name: generated-migrations
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - iws-authentication-service-prod-backend
+            from:
+                kind: ImageStreamTag
+                name: iws-authentication-service-prod-backend:latest
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/iws-authentication-service-prod-backend@sha256:3a840dc02c5dd4740b4cb031ea374afcda059c90220c6a76de9187cff9e82e61
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-12-03T08:46:36Z'
+        lastUpdateTime: '2025-12-03T08:46:40Z'
+        message: replication controller "iws-authentication-service-prod-backend-41"
+            successfully rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    -   lastTransitionTime: '2025-12-09T02:11:05Z'
+        lastUpdateTime: '2025-12-09T02:11:05Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    details:
+        causes:
+        -   type: ConfigChange
+        message: config change
+    latestVersion: 41
+    observedGeneration: 52
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

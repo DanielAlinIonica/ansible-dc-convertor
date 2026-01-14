@@ -1,0 +1,146 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: friendly-fig-prod-backend-deployment
+  namespace: ci-iws
+  labels:
+    app: friendly-fig-prod
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: friendly-fig-prod
+    app.openshift.io/runtime: nodejs
+    env-type: prod
+    template: friendly-fig-prod
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"friendly-fig-prod-backend:stable"},"fieldPath":"spec.template.spec.containers[?(@.name==\"friendly-fig-prod-backend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: friendly-fig-prod-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: friendly-fig-prod-backend
+    spec:
+      containers:
+        - env:
+            - name: AD_SERVICE_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: AD_SERVICE_URL
+                  name: adservice-base-url
+            - name: IWS_AUTH_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: IWS_AUTH_JWT_SECRET
+                  name: iws-auth-secret
+            - name: IWS_AUTH_JWT_AUDIENCE
+              valueFrom:
+                secretKeyRef:
+                  key: IWS_AUTH_JWT_AUDIENCE
+                  name: iws-auth-secret
+            - name: IWS_AUTH_JWT_ISSUER
+              valueFrom:
+                secretKeyRef:
+                  key: IWS_AUTH_JWT_ISSUER
+                  name: iws-auth-secret
+            - name: IWS_AUTH_JWT_ALGORITHM
+              valueFrom:
+                secretKeyRef:
+                  key: IWS_AUTH_JWT_ALGORITHM
+                  name: iws-auth-secret
+            - name: AD_SERVICE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: AD_SERVICE_URL
+                  name: adservice-base-url
+            - name: AD_SERVICE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: apiKey
+                  name: adservice-api-key
+            - name: TR_OAUTH_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  key: TR_OAUTH_CLIENT_ID
+                  name: friendly-fig-oauth-prd
+            - name: TR_OAUTH_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: TR_OAUTH_CLIENT_SECRET
+                  name: friendly-fig-oauth-prd
+            - name: DB_CONNECTION_STRING
+              valueFrom:
+                configMapKeyRef:
+                  key: DB_CONNECTION_STRING
+                  name: friendly-fig-prod
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  key: NODE_ENV
+                  name: friendly-fig-prod
+            - name: OAUTH_PREFIX_URL
+              value: /iws-incubator/tr-assistant/api/oauth
+            - name: TR_OAUTH_CALLBACK
+              value: https://rb-wam.bosch.com/iws-incubator/tr-assistant/api/oauth/tracker02/authenticate
+            - name: TR_OAUTH_REDIRECT_URI
+              value: https://rb-wam.bosch.com/iws-incubator/tr-assistant/api/oauth/tracker02/callback
+            - name: no_proxy
+              value: iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud,iws-api-key-interceptor-prod-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud
+          envFrom:
+            - configMapRef:
+                name: friendly-fig-prod
+            - secretRef:
+                name: iws-auth-secret
+            - configMapRef:
+                name: logstash-connection
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/friendly-fig-prod-backend@sha256:e372a648432a3559e9ea45fcd3f096fe1b59cb86784f120a4c36be41521d2850
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 300
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: friendly-fig-prod-backend
+          ports:
+            - containerPort: 3030
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 500m
+              memory: 400Mi
+            requests:
+              cpu: 20m
+              memory: 100Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsUser: 92680
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: generic-pvc
+          persistentVolumeClaim:
+            claimName: generic-pvc

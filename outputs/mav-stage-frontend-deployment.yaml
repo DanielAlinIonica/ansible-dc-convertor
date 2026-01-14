@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mav-stage-frontend-deployment
+  namespace: ci-iws
+  labels:
+    app: mav-stage-frontend
+    app.kubernetes.io/component: mav-stage-frontend
+    app.kubernetes.io/instance: mav-stage-frontend
+    app.kubernetes.io/name: emma-frontend
+    app.kubernetes.io/part-of: mav-stage
+    app.openshift.io/runtime: nginx
+    app.openshift.io/runtime-namespace: ci-iws
+    app.openshift.io/runtime-version: latest
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"mav-stage-frontend:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"mav-stage-frontend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: mav-stage-frontend
+      deploymentconfig: mav-stage-frontend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        app: mav-stage-frontend
+        deploymentconfig: mav-stage-frontend
+    spec:
+      containers:
+        - image: image-registry.openshift-image-registry.svc:5000/ci-iws/emma-frontend@sha256:080f6957bec0bfa10e69c3756d64182fb4a7a244f41b43f58d3b419c12f2f60c
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /status
+              port: 8080
+              scheme: HTTP
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: mav-stage-frontend
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /status
+              port: 8080
+              scheme: HTTP
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 50m
+              memory: 50Mi
+            requests:
+              cpu: 10m
+              memory: 50Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /etc/nginx/conf.d/
+              name: mav-stage-frontend-nginx-claim
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsUser: 92680
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: mav-stage-frontend-nginx-claim
+          persistentVolumeClaim:
+            claimName: mav-stage-frontend-nginx-claim

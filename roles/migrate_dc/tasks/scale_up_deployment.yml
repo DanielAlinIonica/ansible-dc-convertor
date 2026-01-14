@@ -1,0 +1,13 @@
+---
+- name: Scale up new Deployment (no wait)
+  k8s_scale:
+    api_version: apps/v1
+    kind: Deployment
+    name: "{{ dc_name }}-deployment"
+    namespace: "{{ namespace }}"
+    replicas: 1
+    wait: no
+  check_mode: "{{ ansible_check_mode }}"
+
+
+

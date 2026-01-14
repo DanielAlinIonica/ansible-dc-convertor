@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mav-stage-api-deployment
+  namespace: ci-iws
+  labels:
+    app: mav-stage-api
+    app.kubernetes.io/component: mav-stage-api
+    app.kubernetes.io/instance: mav-stage-api
+    app.kubernetes.io/name: emma-backend
+    app.kubernetes.io/part-of: mav-stage
+    app.openshift.io/runtime: nodejs
+    app.openshift.io/runtime-namespace: ci-iws
+    app.openshift.io/runtime-version: latest
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"mav-stage-api:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"mav-stage-api\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: mav-stage-api
+      deploymentconfig: mav-stage-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        app: mav-stage-api
+        deploymentconfig: mav-stage-api
+    spec:
+      containers:
+        - envFrom:
+            - configMapRef:
+                name: mav-stage-api
+            - secretRef:
+                name: mav-stage
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/emma-backend@sha256:e56d37aa0035ff0966d32ecfb38d74fded9f56e165badd4808eb86b777610225
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 5
+            httpGet:
+              path: /status
+              port: 10010
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: mav-stage-api
+          ports:
+            - containerPort: 10010
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /status
+              port: 10010
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 700m
+              memory: 1000Mi
+            requests:
+              cpu: 150m
+              memory: 500Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30

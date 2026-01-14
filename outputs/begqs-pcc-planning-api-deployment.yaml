@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: begqs-pcc-planning-api-deployment
+  namespace: ci-iws
+  labels:
+    app: begqs-pcc-planning-api
+    app.kubernetes.io/component: begqs-pcc-planning-api
+    app.kubernetes.io/instance: begqs-pcc-planning-api
+    app.kubernetes.io/name: begqs-pcc-planning-api
+    app.kubernetes.io/part-of: begqs-pcc-planning
+    app.openshift.io/runtime: nodejs
+    app.openshift.io/runtime-namespace: ci-iws
+    app.openshift.io/runtime-version: latest
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"begqs-pcc-planning-api:stable"},"fieldPath":"spec.template.spec.containers[?(@.name==\"begqs-pcc-planning-api\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: begqs-pcc-planning-api
+      deploymentconfig: begqs-pcc-planning-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        app: begqs-pcc-planning-api
+        deploymentconfig: begqs-pcc-planning-api
+    spec:
+      containers:
+        - envFrom:
+            - configMapRef:
+                name: begqs-pcc-planning
+            - secretRef:
+                name: achy-apricot-beat-oracle
+            - secretRef:
+                name: achy-apricot-api-key
+            - secretRef:
+                name: iws-auth-secret
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/begqs-pcc-planning-api@sha256:521ef1bf210d7df5c10ec70fbc1a95248193db5c2fa82e4e25c9d743d8b71a48
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 300
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: begqs-pcc-planning-api
+          ports:
+            - containerPort: 3030
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 50
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 10
+          resources:
+            limits:
+              cpu: 800m
+              memory: 1Gi
+            requests:
+              cpu: 10m
+              memory: 600Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /packages/prototypes/AchyApricot/api/src/data_import/data/
+              name: generic-pvc
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsUser: 92680
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: generic-pvc
+          persistentVolumeClaim:
+            claimName: generic-pvc

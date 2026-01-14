@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: romantic-rambutan-prod-frontend-deployment
+  namespace: ci-iws
+  labels:
+    app: romantic-rambutan-prod
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: romantic-rambutan-prod
+    app.openshift.io/runtime: nginx
+    env-type: prod
+    template: romantic-rambutan-prod
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"romantic-rambutan-prod-frontend:stable"},"fieldPath":"spec.template.spec.containers[?(@.name==\"romantic-rambutan-prod-frontend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: romantic-rambutan-prod-frontend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: romantic-rambutan-prod-frontend
+    spec:
+      containers:
+        - image: image-registry.openshift-image-registry.svc:5000/ci-iws/romantic-rambutan-prod-frontend@sha256:4575f24e7b14175485425dafc602cab2ee7e8f2d29628f69404a9c9602c609f8
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 120
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: romantic-rambutan-prod-frontend
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 10m
+              memory: 50Mi
+            requests:
+              cpu: 1m
+              memory: 10Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /etc/nginx/conf.d/default.conf
+              name: romantic-rambutan-prod
+              subPath: nginx.conf
+            - mountPath: /var/www/config.js
+              name: romantic-rambutan-prod
+              subPath: config.js
+            - mountPath: /var/www/js/newrelic.js
+              name: romantic-rambutan-prod
+              subPath: NEW_RELIC_BROWSER_SCRIPT
+            - mountPath: /var/www/globalConfig.js
+              name: global-frontend-config
+              subPath: globalConfig.js
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - configMap:
+            defaultMode: 420
+            items:
+              - key: globalConfig.js
+                path: globalConfig.js
+            name: global-frontend-config
+          name: global-frontend-config
+        - configMap:
+            defaultMode: 420
+            items:
+              - key: nginx.conf
+                path: nginx.conf
+              - key: config.js
+                path: config.js
+              - key: NEW_RELIC_BROWSER_SCRIPT
+                path: NEW_RELIC_BROWSER_SCRIPT
+            name: romantic-rambutan-prod
+          name: romantic-rambutan-prod

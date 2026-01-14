@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-key-management-prod-backend-deployment
+  namespace: ci-iws
+  labels:
+    app: api-key-management-prod
+    app.kubernetes.io/part-of: api-key-management-prod
+    app.openshift.io/runtime: nodejs
+    env-type: production
+    template: api-key-management-all
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"api-key-management-prod-backend:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"api-key-management-prod-backend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: api-key-management-prod-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: api-key-management-prod-backend
+    spec:
+      containers:
+        - env:
+            - name: DB_CONNECTION_STRING
+              valueFrom:
+                configMapKeyRef:
+                  key: DB_CONNECTION_STRING
+                  name: api-key-management-prod
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  key: NODE_ENV
+                  name: api-key-management-prod
+          envFrom:
+            - configMapRef:
+                name: api-key-management-prod
+            - secretRef:
+                name: iws-auth-secret
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/api-key-management-prod-backend@sha256:8fea07fbf5c05a4356dc78a928db237efb6439de97e3bf25d927450e3bc5e306
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 300
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: api-key-management-prod-backend
+          ports:
+            - containerPort: 3030
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 100m
+              memory: 350Mi
+            requests:
+              cpu: 10m
+              memory: 50Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsUser: 92680
+      terminationGracePeriodSeconds: 30

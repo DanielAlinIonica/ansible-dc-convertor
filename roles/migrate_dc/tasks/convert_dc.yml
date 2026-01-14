@@ -1,0 +1,38 @@
+---
+- name: Get DeploymentConfig info
+  k8s_info:
+    api_version: apps.openshift.io/v1
+    kind: DeploymentConfig
+    name: "{{ dc_name }}"
+    namespace: "{{ namespace }}"
+  register: dc_info
+  failed_when: dc_info.resources | length == 0
+
+- name: Ensure output directory exists
+  file:
+    path: "./outputs"
+    state: directory
+    mode: '0755'
+
+- name: Run Python conversion script to convert DC to Deployment
+  command: >
+    python3 convert_dc_to_deployment.py
+    ./outputs/{{ dc_name }}-dc-backup.yaml
+    ./outputs/{{ dc_name }}-deployment.yaml
+  args:
+    chdir: "{{ playbook_dir }}"
+  register: conversion_result
+  failed_when: conversion_result.rc != 0
+
+- name: Read converted Deployment manifest
+  slurp:
+    src: "./outputs/{{ dc_name }}-deployment.yaml"
+  register: deployment_yaml_raw
+
+- name: Set deployment_manifest fact from converted file
+  set_fact:
+    deployment_manifest: "{{ deployment_yaml_raw.content | b64decode | from_yaml }}"
+
+# - name: Show final deployment manifest
+#   debug:
+#     var: deployment_manifest

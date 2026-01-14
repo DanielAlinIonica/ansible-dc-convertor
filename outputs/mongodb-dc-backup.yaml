@@ -1,0 +1,107 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        template.alpha.openshift.io/wait-for-ready: 'true'
+    creationTimestamp: '2024-11-05T09:17:43Z'
+    generation: 35
+    labels:
+        template: mongodb-persistent-template
+        template.openshift.io/template-instance-owner: 604b1a3f-58cd-4d0e-9576-2d3193f8ba91
+    name: mongodb
+    namespace: ci-iws
+    resourceVersion: '3353078416'
+    uid: d1bc319d-411e-4307-b9df-dfa2250f9883
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        name: mongodb
+    strategy:
+        activeDeadlineSeconds: 21600
+        recreateParams:
+            timeoutSeconds: 600
+        resources: {}
+        type: Recreate
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                name: mongodb
+        spec:
+            containers:
+            -   env:
+                -   name: MONGODB_USER
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-user
+                            name: mongodb
+                -   name: MONGODB_PASSWORD
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-password
+                            name: mongodb
+                -   name: MONGODB_ADMIN_PASSWORD
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-admin-password
+                            name: mongodb
+                -   name: MONGODB_DATABASE
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-name
+                            name: mongodb
+                image: mongo:8.0
+                imagePullPolicy: IfNotPresent
+                name: mongodb
+                ports:
+                -   containerPort: 27017
+                    protocol: TCP
+                resources:
+                    limits:
+                        cpu: 400m
+                        memory: 1000Mi
+                    requests:
+                        cpu: 50m
+                        memory: 800Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /data/db
+                    name: mongodb-data
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext: {}
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   name: mongodb-data
+                persistentVolumeClaim:
+                    claimName: mongodb-pvc
+    test: false
+    triggers:
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2024-11-19T11:39:53Z'
+        lastUpdateTime: '2024-11-19T11:40:34Z'
+        message: replication controller "mongodb-23" successfully rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    -   lastTransitionTime: '2025-11-26T16:29:20Z'
+        lastUpdateTime: '2025-11-26T16:29:20Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    details:
+        causes:
+        -   type: ConfigChange
+        message: config change
+    latestVersion: 23
+    observedGeneration: 35
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

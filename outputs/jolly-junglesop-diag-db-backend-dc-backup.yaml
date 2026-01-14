@@ -1,0 +1,137 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","metadata":{"annotations":{},"labels":{"app":"jolly-junglesop-diag-db","app.kubernetes.io/part-of":"jolly-junglesop-diag-db","app.openshift.io/runtime":"nodejs","template":"jolly-junglesop-frontend-backend"},"name":"jolly-junglesop-diag-db-backend","namespace":"ci-iws"},"spec":{"replicas":1,"revisionHistoryLimit":10,"selector":{"deploymentconfig":"jolly-junglesop-diag-db-backend"},"strategy":{"activeDeadlineSeconds":21600,"resources":{},"rollingParams":{"intervalSeconds":1,"maxSurge":"25%","maxUnavailable":"25%","timeoutSeconds":600,"updatePeriodSeconds":1},"type":"Rolling"},"template":{"metadata":{"labels":{"deploymentconfig":"jolly-junglesop-diag-db-backend"}},"spec":{"containers":[{"env":[{"name":"NODE_ENV","valueFrom":{"configMapKeyRef":{"key":"NODE_ENV","name":"jolly-junglesop-diag-db"}}}],"envFrom":[{"configMapRef":{"name":"jolly-junglesop-diag-db"}}],"image":"jolly-junglesop-diag-db-backend:latest","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":3030,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":50,"successThreshold":1,"timeoutSeconds":1},"name":"jolly-junglesop-diag-db-backend","ports":[{"containerPort":3030,"protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":3030,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1},"resources":{"limits":{"cpu":"50m","memory":"200Mi"},"requests":{"cpu":"10m","memory":"100Mi"}},"volumeMounts":[{"mountPath":"/packages/prototypes/JollyJunglesop/api/src/data_import/data/","name":"generic-pvc"}]}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{"runAsUser":92680},"terminationGracePeriodSeconds":30,"volumes":[{"name":"generic-pvc","persistentVolumeClaim":{"claimName":"generic-pvc"}}]}},"test":false,"triggers":[{"imageChangeParams":{"automatic":true,"containerNames":["jolly-junglesop-diag-db-backend"],"from":{"kind":"ImageStreamTag","name":"jolly-junglesop-diag-db-backend:latest","namespace":"ci-iws"}},"type":"ImageChange"},{"type":"ConfigChange"}]},"status":{"availableReplicas":0,"latestVersion":0,"observedGeneration":0,"replicas":0,"unavailableReplicas":0,"updatedReplicas":0}}
+
+            '
+    creationTimestamp: '2023-03-21T13:11:37Z'
+    generation: 18
+    labels:
+        app: jolly-junglesop-diag-db
+        app.kubernetes.io/part-of: jolly-junglesop-diag-db
+        app.openshift.io/runtime: nodejs
+        template: jolly-junglesop-frontend-backend
+    name: jolly-junglesop-diag-db-backend
+    namespace: ci-iws
+    resourceVersion: '3410737784'
+    uid: 1671c579-cb1c-470a-8c6a-4b3c463b77bd
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: jolly-junglesop-diag-db-backend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: jolly-junglesop-diag-db-backend
+        spec:
+            containers:
+            -   env:
+                -   name: NODE_ENV
+                    valueFrom:
+                        configMapKeyRef:
+                            key: NODE_ENV
+                            name: jolly-junglesop-diag-db
+                envFrom:
+                -   configMapRef:
+                        name: jolly-junglesop-diag-db
+                -   secretRef:
+                        name: iws-auth-secret
+                image: image-registry.openshift-image-registry.svc:5000/ci-iws/jolly-junglesop-diag-db-backend@sha256:c399ea85ce89334a48356914beda83f427d4052581d145d15dd239256411af13
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: jolly-junglesop-diag-db-backend
+                ports:
+                -   containerPort: 3030
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 50m
+                        memory: 200Mi
+                    requests:
+                        cpu: 5m
+                        memory: 100Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /packages/prototypes/JollyJunglesop/api/src/data_import/data/
+                    name: generic-pvc
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext:
+                runAsUser: 92680
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   name: generic-pvc
+                persistentVolumeClaim:
+                    claimName: generic-pvc
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - jolly-junglesop-diag-db-backend
+            from:
+                kind: ImageStreamTag
+                name: jolly-junglesop-diag-db-backend:latest
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/jolly-junglesop-diag-db-backend@sha256:c399ea85ce89334a48356914beda83f427d4052581d145d15dd239256411af13
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-12-03T08:53:03Z'
+        lastUpdateTime: '2025-12-03T08:53:07Z'
+        message: replication controller "jolly-junglesop-diag-db-backend-15" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    -   lastTransitionTime: '2025-12-10T15:56:11Z'
+        lastUpdateTime: '2025-12-10T15:56:11Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    details:
+        causes:
+        -   type: ConfigChange
+        message: config change
+    latestVersion: 15
+    observedGeneration: 18
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

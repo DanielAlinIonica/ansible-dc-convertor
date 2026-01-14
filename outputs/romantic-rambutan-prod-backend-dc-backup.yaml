@@ -1,0 +1,170 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        app.openshift.io/connects-to: '[{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","name":"stage-mysql-db"}]'
+        meta.helm.sh/release-name: romantic-rambutan-prod
+        meta.helm.sh/release-namespace: ci-iws
+    creationTimestamp: '2023-12-19T12:52:52Z'
+    generation: 100
+    labels:
+        app: romantic-rambutan-prod
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/part-of: romantic-rambutan-prod
+        app.openshift.io/runtime: nodejs
+        env-type: prod
+        template: romantic-rambutan-prod
+    name: romantic-rambutan-prod-backend
+    namespace: ci-iws
+    resourceVersion: '3559660770'
+    uid: 7de54ba2-2407-4139-a3f6-91aab35d6bd6
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: romantic-rambutan-prod-backend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: romantic-rambutan-prod-backend
+        spec:
+            containers:
+            -   env:
+                -   name: DB_CONNECTION_STRING
+                    valueFrom:
+                        configMapKeyRef:
+                            key: DB_CONNECTION_STRING
+                            name: romantic-rambutan-prod
+                -   name: NODE_ENV
+                    valueFrom:
+                        configMapKeyRef:
+                            key: NODE_ENV
+                            name: romantic-rambutan-prod
+                -   name: no_proxy
+                    value: '*.bosch.com,iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud,iws-api-key-interceptor-prod-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud,awkward-aardvark-prod-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud,nifty-nutmeg-prod-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud'
+                -   name: LOG_LEVEL
+                    value: debug
+                -   name: DEBUG
+                    value: knex:client,knex:tx
+                -   name: INCUBATOR_API_GATEWAY_INTERNAL
+                    value: https://iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud/iws-incubator/api/internal
+                envFrom:
+                -   configMapRef:
+                        name: romantic-rambutan-prod
+                -   secretRef:
+                        name: iws-auth-secret
+                -   secretRef:
+                        name: beat-oracle
+                -   configMapRef:
+                        name: logstash-connection
+                -   secretRef:
+                        name: incubator-api-prod
+                -   secretRef:
+                        name: solace-prod
+                -   configMapRef:
+                        name: common-api-config
+                image: image-registry.openshift-image-registry.svc:5000/ci-iws/romantic-rambutan-prod-backend@sha256:f7989c4382599a1cf32b741c53c7dbcf3dd0cfc44df8e113d047c5e8fee4e002
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 300
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: romantic-rambutan-prod-backend
+                ports:
+                -   containerPort: 3030
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 800m
+                        memory: 2Gi
+                    requests:
+                        cpu: 400m
+                        memory: 800m
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /etc/ssl/certs/injected/
+                    name: bosch-ca-volume
+                    readOnly: true
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext:
+                runAsUser: 92680
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   name: generic-pvc
+                persistentVolumeClaim:
+                    claimName: generic-pvc
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: Bosch-CA-DE.crt
+                        path: Bosch-CA-DE.crt
+                    name: bosch-ca-de-config
+                name: bosch-ca-volume
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - romantic-rambutan-prod-backend
+            from:
+                kind: ImageStreamTag
+                name: romantic-rambutan-prod-backend:stable
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/romantic-rambutan-prod-backend@sha256:f7989c4382599a1cf32b741c53c7dbcf3dd0cfc44df8e113d047c5e8fee4e002
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2026-01-08T10:06:05Z'
+        lastUpdateTime: '2026-01-08T10:06:15Z'
+        message: replication controller "romantic-rambutan-prod-backend-82" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    -   lastTransitionTime: '2026-01-12T17:04:04Z'
+        lastUpdateTime: '2026-01-12T17:04:04Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    details:
+        causes:
+        -   type: Manual
+        message: manual change
+    latestVersion: 82
+    observedGeneration: 100
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

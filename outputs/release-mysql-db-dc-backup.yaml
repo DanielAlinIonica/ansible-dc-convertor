@@ -1,0 +1,147 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        meta.helm.sh/release-name: release-mysql-db
+        meta.helm.sh/release-namespace: ci-iws
+        template.alpha.openshift.io/wait-for-ready: 'true'
+    creationTimestamp: '2024-01-09T11:37:32Z'
+    generation: 11
+    labels:
+        app.kubernetes.io/managed-by: Helm
+        app.openshift.io/runtime: mysql-database
+        template: mysql-ephemeral-template
+    name: release-mysql-db
+    namespace: ci-iws
+    resourceVersion: '3380435243'
+    uid: 9d49044b-4dab-4834-b834-9a6667b54bc5
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        name: release-mysql-db
+    strategy:
+        activeDeadlineSeconds: 21600
+        recreateParams:
+            timeoutSeconds: 600
+        resources: {}
+        type: Recreate
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                name: release-mysql-db
+        spec:
+            containers:
+            -   env:
+                -   name: MYSQL_USER
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-user
+                            name: release-mysql-db
+                -   name: MYSQL_PASSWORD
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-password
+                            name: release-mysql-db
+                -   name: MYSQL_ROOT_PASSWORD
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-root-password
+                            name: release-mysql-db
+                -   name: MYSQL_DATABASE
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-name
+                            name: release-mysql-db
+                image: image-registry.openshift-image-registry.svc:5000/openshift/mysql@sha256:ee7627d24b459907690a7251b08b299a6db38e4b18b4218e9fe00558a03ef8d5
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    exec:
+                        command:
+                        - /bin/sh
+                        - -i
+                        - -c
+                        - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin -u $MYSQL_USER ping
+                    failureThreshold: 3
+                    initialDelaySeconds: 30
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: mysql
+                ports:
+                -   containerPort: 3306
+                    protocol: TCP
+                readinessProbe:
+                    exec:
+                        command:
+                        - /bin/sh
+                        - -i
+                        - -c
+                        - MYSQL_PWD="$MYSQL_PASSWORD" mysqladmin -u $MYSQL_USER ping
+                    failureThreshold: 3
+                    initialDelaySeconds: 5
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 400m
+                        memory: 1000Mi
+                    requests:
+                        cpu: 100m
+                        memory: 800Mi
+                securityContext:
+                    capabilities: {}
+                    privileged: false
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /var/lib/mysql/data
+                    name: release-mysql-db-data
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext: {}
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   name: release-mysql-db-data
+                persistentVolumeClaim:
+                    claimName: mysql-release-pvc
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - mysql
+            from:
+                kind: ImageStreamTag
+                name: mysql:8.0-oracle
+                namespace: openshift
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/openshift/mysql@sha256:ee7627d24b459907690a7251b08b299a6db38e4b18b4218e9fe00558a03ef8d5
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-12-03T08:59:57Z'
+        lastUpdateTime: '2025-12-03T08:59:57Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    -   lastTransitionTime: '2025-12-03T08:59:40Z'
+        lastUpdateTime: '2025-12-03T08:59:59Z'
+        message: replication controller "release-mysql-db-8" successfully rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    details:
+        causes:
+        -   type: ConfigChange
+        message: config change
+    latestVersion: 8
+    observedGeneration: 11
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

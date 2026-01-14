@@ -1,0 +1,127 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        app.openshift.io/connects-to: '[{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","name":"iws-api-key-interceptor-prod-db"}]'
+        kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","metadata":{"annotations":{"app.openshift.io/connects-to":"[{\"apiVersion\":\"apps.openshift.io/v1\",\"kind\":\"DeploymentConfig\",\"name\":\"iws-api-key-interceptor-prod-db\"}]"},"labels":{"app":"iws-api-key-interceptor-prod","app.kubernetes.io/part-of":"iws-api-key-interceptor-prod","app.openshift.io/runtime":"nodejs","template":"iws-api-key-interceptor-backend"},"name":"iws-api-key-interceptor-prod-backend","namespace":"ci-iws"},"spec":{"replicas":1,"revisionHistoryLimit":10,"selector":{"deploymentconfig":"iws-api-key-interceptor-prod-backend"},"strategy":{"activeDeadlineSeconds":21600,"resources":{},"rollingParams":{"intervalSeconds":1,"maxSurge":"25%","maxUnavailable":"25%","timeoutSeconds":600,"updatePeriodSeconds":1},"type":"Rolling"},"template":{"metadata":{"labels":{"deploymentconfig":"iws-api-key-interceptor-prod-backend"}},"spec":{"containers":[{"env":[{"name":"DB_CONNECTION_STRING","valueFrom":{"configMapKeyRef":{"key":"DB_CONNECTION_STRING","name":"iws-api-key-interceptor-prod"}}},{"name":"NODE_ENV","valueFrom":{"configMapKeyRef":{"key":"NODE_ENV","name":"iws-api-key-interceptor-prod"}}}],"envFrom":[{"configMapRef":{"name":"iws-api-key-interceptor-prod"}}],"image":"iws-api-key-interceptor-prod-backend:latest","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/status","port":3030,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":50,"successThreshold":1,"timeoutSeconds":1},"name":"iws-api-key-interceptor-prod-backend","ports":[{"containerPort":3030,"protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/status","port":3030,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1},"resources":{"limits":{"cpu":"50m","memory":"200Mi"},"requests":{"cpu":"10m","memory":"100Mi"}}}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{"runAsUser":92680},"terminationGracePeriodSeconds":30}},"test":false,"triggers":[{"imageChangeParams":{"automatic":true,"containerNames":["iws-api-key-interceptor-prod-backend"],"from":{"kind":"ImageStreamTag","name":"iws-api-key-interceptor-prod-backend:latest"}},"type":"ImageChange"},{"type":"ConfigChange"}]},"status":{"availableReplicas":0,"latestVersion":0,"observedGeneration":0,"replicas":0,"unavailableReplicas":0,"updatedReplicas":0}}
+
+            '
+    creationTimestamp: '2023-06-23T07:21:58Z'
+    generation: 40
+    labels:
+        app: iws-api-key-interceptor-prod
+        app.kubernetes.io/part-of: api-key-management-prod
+        app.openshift.io/runtime: nodejs
+        template: iws-api-key-interceptor-backend
+    name: iws-api-key-interceptor-prod-backend
+    namespace: ci-iws
+    resourceVersion: '3401307424'
+    uid: 63594412-7898-4bb0-a749-ec5b66256679
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: iws-api-key-interceptor-prod-backend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: iws-api-key-interceptor-prod-backend
+        spec:
+            containers:
+            -   env:
+                -   name: DB_CONNECTION_STRING
+                    valueFrom:
+                        configMapKeyRef:
+                            key: DB_CONNECTION_STRING
+                            name: iws-api-key-interceptor-prod
+                -   name: NODE_ENV
+                    valueFrom:
+                        configMapKeyRef:
+                            key: NODE_ENV
+                            name: iws-api-key-interceptor-prod
+                -   name: LOG_LEVEL
+                    value: debug
+                -   name: JWT_SECRET
+                    valueFrom:
+                        secretKeyRef:
+                            key: IWS_AUTH_JWT_SECRET
+                            name: iws-auth-secret
+                -   name: no_proxy
+                    value: iws-authentication-service-prod-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud
+                envFrom:
+                -   configMapRef:
+                        name: iws-api-key-interceptor-prod
+                -   configMapRef:
+                        name: logstash-connection
+                -   secretRef:
+                        name: iws-auth-secret
+                image: image-registry.openshift-image-registry.svc:5000/ci-iws/iws-api-key-interceptor-prod-backend@sha256:d0d70156da961db05610add354dcf8a47c036fb0cbe51061b1ed01dd02351c78
+                imagePullPolicy: IfNotPresent
+                name: iws-api-key-interceptor-prod-backend
+                ports:
+                -   containerPort: 3030
+                    protocol: TCP
+                resources:
+                    limits:
+                        cpu: 400m
+                        memory: 400Mi
+                    requests:
+                        cpu: 10m
+                        memory: 50Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext:
+                runAsUser: 92680
+            terminationGracePeriodSeconds: 30
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - iws-api-key-interceptor-prod-backend
+            from:
+                kind: ImageStreamTag
+                name: iws-api-key-interceptor-prod-backend:latest
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/iws-api-key-interceptor-prod-backend@sha256:d0d70156da961db05610add354dcf8a47c036fb0cbe51061b1ed01dd02351c78
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-12-03T08:45:09Z'
+        lastUpdateTime: '2025-12-03T08:45:13Z'
+        message: replication controller "iws-api-key-interceptor-prod-backend-29"
+            successfully rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    -   lastTransitionTime: '2025-12-08T10:59:01Z'
+        lastUpdateTime: '2025-12-08T10:59:01Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    details:
+        causes:
+        -   type: ConfigChange
+        message: config change
+    latestVersion: 29
+    observedGeneration: 40
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

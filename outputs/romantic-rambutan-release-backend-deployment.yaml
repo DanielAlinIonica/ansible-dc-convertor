@@ -1,0 +1,160 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: romantic-rambutan-release-backend-deployment
+  namespace: ci-iws
+  labels:
+    app: romantic-rambutan-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: romantic-rambutan-release
+    app.openshift.io/runtime: nodejs
+    env-type: release
+    template: romantic-rambutan-release
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"romantic-rambutan-release-backend:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"romantic-rambutan-release-backend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: romantic-rambutan-release-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: romantic-rambutan-release-backend
+    spec:
+      containers:
+        - env:
+            - name: DB_CONNECTION_STRING
+              valueFrom:
+                configMapKeyRef:
+                  key: DB_CONNECTION_STRING
+                  name: romantic-rambutan-release
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  key: NODE_ENV
+                  name: romantic-rambutan-release
+            - name: LOG_LEVEL
+              value: debug
+            - name: no_proxy
+              value: '*.bosch.com,iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud,iws-api-key-interceptor-release-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud,awkward-aardvark-release-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud,nifty-nutmeg-release-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud'
+            - name: INCUBATOR_API_GATEWAY_INTERNAL
+              value: https://iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud/iws-incubator/api/internal-releases
+          envFrom:
+            - configMapRef:
+                name: romantic-rambutan-release
+            - secretRef:
+                name: iws-auth-secret-release
+            - secretRef:
+                name: incubator-api-release
+            - secretRef:
+                name: solace-release
+            - secretRef:
+                name: beat-oracle
+            - configMapRef:
+                name: releases-api-config
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/romantic-rambutan-release-backend@sha256:1fe00b10390628ae5ccffbac33ec363d92148fb30c53ea586f166689f5f2e148
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 300
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: romantic-rambutan-release-backend
+          ports:
+            - containerPort: 3030
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 800m
+              memory: 800Mi
+            requests:
+              cpu: 40m
+              memory: 240Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /etc/ssl/certs/injected/
+              name: bosch-ca-volume
+              readOnly: true
+      dnsPolicy: ClusterFirst
+      initContainers:
+        - command:
+            - /bin/bash
+            - /init-scripts/init-script.sh
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: database-root-password
+                  name: release-mysql-db
+            - name: MYSQL_USER
+              valueFrom:
+                secretKeyRef:
+                  key: database-user
+                  name: romantic-rambutan-release-db
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: database-password
+                  name: romantic-rambutan-release-db
+            - name: MYSQL_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  key: database-name
+                  name: romantic-rambutan-release-db
+          image: mysql:latest
+          imagePullPolicy: Always
+          name: init-mysql
+          resources:
+            limits:
+              cpu: 50m
+              memory: 100Mi
+            requests:
+              cpu: 5m
+              memory: 10Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /init-scripts
+              name: init-script-volume
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsUser: 92680
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: generic-pvc
+          persistentVolumeClaim:
+            claimName: generic-pvc
+        - configMap:
+            defaultMode: 420
+            name: mysql-init-script
+          name: init-script-volume
+        - configMap:
+            defaultMode: 420
+            items:
+              - key: Bosch-CA-DE.crt
+                path: Bosch-CA-DE.crt
+            name: bosch-ca-de-config
+          name: bosch-ca-volume

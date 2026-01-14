@@ -1,0 +1,146 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: icky-icaco-release-backend-deployment
+  namespace: ci-iws
+  labels:
+    app: icky-icaco-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: icky-icaco-release
+    app.openshift.io/runtime: nodejs
+    env-type: release
+    template: icky-icaco-release
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"icky-icaco-release-backend:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"icky-icaco-release-backend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: icky-icaco-release-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: icky-icaco-release-backend
+    spec:
+      containers:
+        - env:
+            - name: DB_CONNECTION_STRING
+              valueFrom:
+                configMapKeyRef:
+                  key: DB_CONNECTION_STRING
+                  name: icky-icaco-release
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  key: NODE_ENV
+                  name: icky-icaco-release
+            - name: no_proxy
+              value: iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud
+            - name: DEBUG
+              value: '*'
+          envFrom:
+            - configMapRef:
+                name: icky-icaco-release
+            - secretRef:
+                name: beat-oracle
+            - configMapRef:
+                name: releases-api-config
+            - secretRef:
+                name: iws-auth-secret-release
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/icky-icaco-release-backend@sha256:6ad700db2545e0c9f0554b3ec36c44c733298d503e3a0df8f215b5563ce12244
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 300
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: icky-icaco-release-backend
+          ports:
+            - containerPort: 3030
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 200m
+              memory: 200Mi
+            requests:
+              cpu: 10m
+              memory: 100Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /packages/prototypes/IckyIcaco/api/src/data_import/data/
+              name: generic-pvc
+      dnsPolicy: ClusterFirst
+      initContainers:
+        - command:
+            - /bin/bash
+            - /init-scripts/init-script.sh
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: database-root-password
+                  name: release-mysql-db
+            - name: MYSQL_USER
+              valueFrom:
+                secretKeyRef:
+                  key: database-user
+                  name: icky-icaco-release-db
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: database-password
+                  name: icky-icaco-release-db
+            - name: MYSQL_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  key: database-name
+                  name: icky-icaco-release-db
+          image: mysql:latest
+          imagePullPolicy: Always
+          name: init-mysql
+          resources:
+            limits:
+              cpu: 50m
+              memory: 100Mi
+            requests:
+              cpu: 5m
+              memory: 10Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /init-scripts
+              name: init-script-volume
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsUser: 92680
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: generic-pvc
+          persistentVolumeClaim:
+            claimName: generic-pvc
+        - configMap:
+            defaultMode: 420
+            name: mysql-init-script
+          name: init-script-volume

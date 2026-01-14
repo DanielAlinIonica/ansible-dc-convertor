@@ -1,0 +1,128 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        openshift.io/generated-by: OpenShiftWebConsole
+    creationTimestamp: '2021-04-20T09:16:03Z'
+    generation: 308
+    labels:
+        app: mav-stage-api
+        app.kubernetes.io/component: mav-stage-api
+        app.kubernetes.io/instance: mav-stage-api
+        app.kubernetes.io/name: emma-backend
+        app.kubernetes.io/part-of: mav-stage
+        app.openshift.io/runtime: nodejs
+        app.openshift.io/runtime-namespace: ci-iws
+        app.openshift.io/runtime-version: latest
+    name: mav-stage-api
+    namespace: ci-iws
+    resourceVersion: '3380430481'
+    uid: 35722fd6-ec62-4f04-ab49-41bb0516a66c
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        app: mav-stage-api
+        deploymentconfig: mav-stage-api
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            annotations:
+                openshift.io/generated-by: OpenShiftWebConsole
+            creationTimestamp: null
+            labels:
+                app: mav-stage-api
+                deploymentconfig: mav-stage-api
+        spec:
+            containers:
+            -   envFrom:
+                -   configMapRef:
+                        name: mav-stage-api
+                -   secretRef:
+                        name: mav-stage
+                image: image-registry.openshift-image-registry.svc:5000/ci-iws/emma-backend@sha256:e56d37aa0035ff0966d32ecfb38d74fded9f56e165badd4808eb86b777610225
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 5
+                    httpGet:
+                        path: /status
+                        port: 10010
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: mav-stage-api
+                ports:
+                -   containerPort: 10010
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /status
+                        port: 10010
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 700m
+                        memory: 1000Mi
+                    requests:
+                        cpu: 150m
+                        memory: 500Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext: {}
+            terminationGracePeriodSeconds: 30
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - mav-stage-api
+            from:
+                kind: ImageStreamTag
+                name: emma-backend:latest
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/emma-backend@sha256:e56d37aa0035ff0966d32ecfb38d74fded9f56e165badd4808eb86b777610225
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-11-26T16:31:42Z'
+        lastUpdateTime: '2025-11-26T16:31:42Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    -   lastTransitionTime: '2025-12-03T08:58:17Z'
+        lastUpdateTime: '2025-12-03T08:58:21Z'
+        message: replication controller "mav-stage-api-273" successfully rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    details:
+        causes:
+        -   type: ConfigChange
+        message: config change
+    latestVersion: 273
+    observedGeneration: 308
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

@@ -1,0 +1,162 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        app.openshift.io/connects-to: '[{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","name":"pompous-pomelo-prod-api-mock"}]'
+        kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","metadata":{"annotations":{"app.openshift.io/connects-to":"[{\"apiVersion\":\"apps.openshift.io/v1\",\"kind\":\"DeploymentConfig\",\"name\":\"pompous-pomelo-prod-api-mock\"}]"},"labels":{"app":"pompous-pomelo-prod","app.kubernetes.io/part-of":"pompous-pomelo-prod","app.openshift.io/runtime":"nginx","env-type":"prod","template":"pompous-pomelo-prod-frontend-backend"},"name":"pompous-pomelo-prod-frontend","namespace":"ci-iws"},"spec":{"replicas":1,"revisionHistoryLimit":10,"selector":{"deploymentconfig":"pompous-pomelo-prod-frontend"},"strategy":{"activeDeadlineSeconds":21600,"resources":{},"rollingParams":{"intervalSeconds":1,"maxSurge":"25%","maxUnavailable":"25%","timeoutSeconds":600,"updatePeriodSeconds":1},"type":"Rolling"},"template":{"metadata":{"labels":{"deploymentconfig":"pompous-pomelo-prod-frontend"}},"spec":{"containers":[{"image":"pompous-pomelo-prod-frontend:latest","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":8080,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":50,"successThreshold":1,"timeoutSeconds":1},"name":"pompous-pomelo-prod-frontend","ports":[{"containerPort":8080,"protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":8080,"scheme":"HTTP"},"initialDelaySeconds":5,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1},"resources":{"limits":{"cpu":"10m","memory":"50Mi"},"requests":{"cpu":"1m","memory":"10Mi"}},"volumeMounts":[{"mountPath":"/etc/nginx/conf.d/default.conf","name":"pompous-pomelo-prod","subPath":"nginx.conf"},{"mountPath":"/var/www/config.js","name":"pompous-pomelo-prod","subPath":"config.js"}]}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{},"terminationGracePeriodSeconds":30,"volumes":[{"configMap":{"defaultMode":420,"items":[{"key":"nginx.conf","path":"nginx.conf"},{"key":"config.js","path":"config.js"}],"name":"pompous-pomelo-prod"},"name":"pompous-pomelo-prod"}]}},"test":false,"triggers":[{"imageChangeParams":{"automatic":true,"containerNames":["pompous-pomelo-prod-frontend"],"from":{"kind":"ImageStreamTag","name":"pompous-pomelo-prod-frontend:latest"}},"type":"ImageChange"},{"type":"ConfigChange"}]},"status":{"availableReplicas":0,"latestVersion":0,"observedGeneration":0,"replicas":0,"unavailableReplicas":0,"updatedReplicas":0}}
+
+            '
+    creationTimestamp: '2023-08-30T12:17:45Z'
+    generation: 82
+    labels:
+        app: pompous-pomelo-prod
+        app.kubernetes.io/part-of: pompous-pomelo-prod
+        app.openshift.io/runtime: nginx
+        env-type: prod
+        template: pompous-pomelo-prod-frontend-backend
+    name: pompous-pomelo-prod-frontend
+    namespace: ci-iws
+    resourceVersion: '3388659204'
+    uid: 712234dd-43e8-49cc-a113-4b417079338f
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: pompous-pomelo-prod-frontend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: pompous-pomelo-prod-frontend
+        spec:
+            containers:
+            -   image: image-registry.openshift-image-registry.svc:5000/ci-iws/pompous-pomelo-prod-frontend@sha256:637adb6196cd1507473696e89749f91d51079da4545cef9903edb7541c9f2e13
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 8080
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: pompous-pomelo-prod-frontend
+                ports:
+                -   containerPort: 8080
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 8080
+                        scheme: HTTP
+                    initialDelaySeconds: 5
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 10m
+                        memory: 50Mi
+                    requests:
+                        cpu: 1m
+                        memory: 10Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /var/www/route-config.js
+                    name: beqs-navigation-router-config
+                    subPath: route-config.js
+                -   mountPath: /var/www/globalConfig.js
+                    name: global-frontend-config
+                    subPath: globalConfig.js
+                -   mountPath: /etc/nginx/conf.d/default.conf
+                    name: pompous-pomelo-prod
+                    subPath: nginx.conf
+                -   mountPath: /var/www/config.js
+                    name: pompous-pomelo-prod
+                    subPath: config.js
+                -   mountPath: /var/www/js/newrelic.js
+                    name: pompous-pomelo-prod
+                    subPath: NEW_RELIC_BROWSER_SCRIPT
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext: {}
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: route-config.js
+                        path: route-config.js
+                    name: beqs-navigation-router-config-prod
+                name: beqs-navigation-router-config
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: globalConfig.js
+                        path: globalConfig.js
+                    name: global-frontend-config
+                name: global-frontend-config
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: nginx.conf
+                        path: nginx.conf
+                    -   key: config.js
+                        path: config.js
+                    -   key: NEW_RELIC_BROWSER_SCRIPT
+                        path: NEW_RELIC_BROWSER_SCRIPT
+                    name: pompous-pomelo-prod
+                name: pompous-pomelo-prod
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - pompous-pomelo-prod-frontend
+            from:
+                kind: ImageStreamTag
+                name: pompous-pomelo-prod-frontend:stable
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/pompous-pomelo-prod-frontend@sha256:637adb6196cd1507473696e89749f91d51079da4545cef9903edb7541c9f2e13
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-12-04T13:47:15Z'
+        lastUpdateTime: '2025-12-04T13:47:19Z'
+        message: replication controller "pompous-pomelo-prod-frontend-80" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    -   lastTransitionTime: '2025-12-05T10:07:24Z'
+        lastUpdateTime: '2025-12-05T10:07:24Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    details:
+        causes:
+        -   type: Manual
+        message: manual change
+    latestVersion: 80
+    observedGeneration: 82
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

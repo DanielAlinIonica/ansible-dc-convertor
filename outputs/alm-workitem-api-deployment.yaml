@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alm-workitem-api-deployment
+  namespace: ci-iws
+  labels:
+    app: alm-workitem-api
+    app.kubernetes.io/component: alm-workitem-api
+    app.kubernetes.io/instance: alm-workitem-api
+    app.kubernetes.io/name: alm-workitem-api
+    app.kubernetes.io/part-of: curly-cucumber-alm-support-prod
+    app.openshift.io/runtime: java
+    app.openshift.io/runtime-namespace: ci-iws
+    app.openshift.io/runtime-version: latest
+    env-type: prod
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"alm-workitem-api:stable"},"fieldPath":"spec.template.spec.containers[?(@.name==\"alm-workitem-api\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: alm-workitem-api
+      deploymentconfig: alm-workitem-api
+      env-type: prod
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        app: alm-workitem-api
+        deploymentconfig: alm-workitem-api
+        env-type: prod
+    spec:
+      containers:
+        - env:
+            - name: alm_apiKey
+              valueFrom:
+                secretKeyRef:
+                  key: WORK_ITEM_SERVICE_API_KEY
+                  name: curly-cucumber-work-item-service
+            - name: alm_userId
+              valueFrom:
+                secretKeyRef:
+                  key: username
+                  name: alm-tool-user
+            - name: alm_password
+              valueFrom:
+                secretKeyRef:
+                  key: password
+                  name: alm-tool-user
+          envFrom:
+            - configMapRef:
+                name: alm-workitem-api-prod
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/alm-workitem-api@sha256:d5619fa0411d6506d265d55bb5e582bfdef48104eefcd231815c773b82e8ec3e
+          imagePullPolicy: IfNotPresent
+          name: alm-workitem-api
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          resources:
+            limits:
+              cpu: 800m
+              memory: 1000Mi
+            requests:
+              cpu: 20m
+              memory: 300Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /tmp
+              name: alm-workitem-api-1
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir: {}
+          name: alm-workitem-api-1

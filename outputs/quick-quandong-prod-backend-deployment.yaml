@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quick-quandong-prod-backend-deployment
+  namespace: ci-iws
+  labels:
+    app: quick-quandong-prod
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: quick-quandong-prod
+    app.openshift.io/runtime: nodejs
+    env-type: prod
+    template: quick-quandong-prod
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"quick-quandong-prod-backend:stable"},"fieldPath":"spec.template.spec.containers[?(@.name==\"quick-quandong-prod-backend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: quick-quandong-prod-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: quick-quandong-prod-backend
+    spec:
+      containers:
+        - env:
+            - name: DB_CONNECTION_STRING
+              valueFrom:
+                configMapKeyRef:
+                  key: DB_CONNECTION_STRING
+                  name: quick-quandong-prod
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  key: NODE_ENV
+                  name: quick-quandong-prod
+            - name: no_proxy
+              value: iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud, iws-api-key-interceptor-prod-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud
+          envFrom:
+            - configMapRef:
+                name: quick-quandong-prod
+            - secretRef:
+                name: iws-auth-secret
+            - secretRef:
+                name: incubator-api-prod
+            - configMapRef:
+                name: logstash-connection
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/quick-quandong-prod-backend@sha256:9713a0a73569e4e5b51eeea6343a89d9a3657b7a941ec8e753adc50b6dac5b49
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 300
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: quick-quandong-prod-backend
+          ports:
+            - containerPort: 3030
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 450m
+              memory: 700Mi
+            requests:
+              cpu: 10m
+              memory: 80Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsUser: 92680
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: generic-pvc
+          persistentVolumeClaim:
+            claimName: generic-pvc

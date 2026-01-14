@@ -1,0 +1,140 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        openshift.io/generated-by: OpenShiftWebConsole
+    creationTimestamp: '2022-04-06T12:39:27Z'
+    generation: 200
+    labels:
+        app: begqs-pcc-planning-api
+        app.kubernetes.io/component: begqs-pcc-planning-api
+        app.kubernetes.io/instance: begqs-pcc-planning-api
+        app.kubernetes.io/name: begqs-pcc-planning-api
+        app.kubernetes.io/part-of: begqs-pcc-planning
+        app.openshift.io/runtime: nodejs
+        app.openshift.io/runtime-namespace: ci-iws
+        app.openshift.io/runtime-version: latest
+    name: begqs-pcc-planning-api
+    namespace: ci-iws
+    resourceVersion: '3404294186'
+    uid: 8f1ed2ba-af37-4c5d-8a5e-81f0a228774a
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        app: begqs-pcc-planning-api
+        deploymentconfig: begqs-pcc-planning-api
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            annotations:
+                openshift.io/generated-by: OpenShiftWebConsole
+            creationTimestamp: null
+            labels:
+                app: begqs-pcc-planning-api
+                deploymentconfig: begqs-pcc-planning-api
+        spec:
+            containers:
+            -   envFrom:
+                -   configMapRef:
+                        name: begqs-pcc-planning
+                -   secretRef:
+                        name: achy-apricot-beat-oracle
+                -   secretRef:
+                        name: achy-apricot-api-key
+                -   secretRef:
+                        name: iws-auth-secret
+                image: image-registry.openshift-image-registry.svc:5000/ci-iws/begqs-pcc-planning-api@sha256:521ef1bf210d7df5c10ec70fbc1a95248193db5c2fa82e4e25c9d743d8b71a48
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 300
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: begqs-pcc-planning-api
+                ports:
+                -   containerPort: 3030
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 50
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 10
+                resources:
+                    limits:
+                        cpu: 800m
+                        memory: 1Gi
+                    requests:
+                        cpu: 10m
+                        memory: 600Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /packages/prototypes/AchyApricot/api/src/data_import/data/
+                    name: generic-pvc
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext:
+                runAsUser: 92680
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   name: generic-pvc
+                persistentVolumeClaim:
+                    claimName: generic-pvc
+    test: false
+    triggers:
+    -   imageChangeParams:
+            containerNames:
+            - begqs-pcc-planning-api
+            from:
+                kind: ImageStreamTag
+                name: begqs-pcc-planning-api:stable
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/begqs-pcc-planning-api@sha256:521ef1bf210d7df5c10ec70fbc1a95248193db5c2fa82e4e25c9d743d8b71a48
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-01-13T13:05:21Z'
+        lastUpdateTime: '2025-01-13T13:05:24Z'
+        message: replication controller "begqs-pcc-planning-api-185" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    -   lastTransitionTime: '2025-12-09T04:01:26Z'
+        lastUpdateTime: '2025-12-09T04:01:26Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    details:
+        causes:
+        -   type: Manual
+        message: manual change
+    latestVersion: 185
+    observedGeneration: 200
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

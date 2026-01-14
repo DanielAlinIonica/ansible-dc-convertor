@@ -1,0 +1,26 @@
+---
+
+- name: Scale up original DC to replicas=1
+  k8s_scale:
+    api_version: apps.openshift.io/v1
+    kind: DeploymentConfig
+    name: "{{ dc_name }}"
+    namespace: "{{ namespace }}"
+    replicas: 1
+
+- name: Wait for DeploymentConfig to be available after rollback
+  k8s_info:
+    api_version: apps.openshift.io/v1
+    kind: DeploymentConfig
+    name: "{{ dc_name }}"
+    namespace: "{{ namespace }}"
+  register: dc_status
+  retries: 10
+  delay: 6
+  until:
+    - dc_status.resources | length > 0
+    - (dc_status.resources[0].status.availableReplicas | default(0) | int) >= (dc_replicas_original | default(1) | int)
+
+- name: Rollback complete
+  debug:
+    msg: "Rollback finished — DeploymentConfig {{ dc_name }} is restored and scaled."

@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: laughing-lemon-prod-backend-deployment
+  namespace: ci-iws
+  labels:
+    app: laughing-lemon-prod
+    app.kubernetes.io/part-of: laughing-lemon-prod
+    app.openshift.io/runtime: nodejs
+    env-type: prod
+    template: laughing-lemon-prod-frontend-backend
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"laughing-lemon-prod-backend:stable"},"fieldPath":"spec.template.spec.containers[?(@.name==\"laughing-lemon-prod-backend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: laughing-lemon-prod-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: laughing-lemon-prod-backend
+    spec:
+      containers:
+        - env:
+            - name: DB_CONNECTION_STRING
+              valueFrom:
+                configMapKeyRef:
+                  key: DB_CONNECTION_STRING
+                  name: laughing-lemon-prod
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  key: NODE_ENV
+                  name: laughing-lemon-prod
+            - name: no_proxy
+              value: '*.bosch.com,iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud,iws-api-key-interceptor-prod-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud'
+            - name: VUE_APP_MANAGEMENT_RELEASE_FRONTEND_URL
+              value: https://rb-wam.bosch.com/beqs/management-release
+          envFrom:
+            - configMapRef:
+                name: laughing-lemon-prod
+            - secretRef:
+                name: iws-auth-secret
+            - configMapRef:
+                name: common-api-config
+            - secretRef:
+                name: incubator-api-prod
+            - secretRef:
+                name: solace-prod
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/laughing-lemon-prod-backend@sha256:cbfb060a7ac4ccb8737c805ee6fbf491b6d5e5e4c7c2eacfb0c0cc346ae82900
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: laughing-lemon-prod-backend
+          ports:
+            - containerPort: 3030
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 200m
+              memory: 500Mi
+            requests:
+              cpu: 10m
+              memory: 80Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /packages/prototypes/LaughingLemon/api/src/data_import/data/
+              name: generic-pvc
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsUser: 92680
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: generic-pvc
+          persistentVolumeClaim:
+            claimName: generic-pvc

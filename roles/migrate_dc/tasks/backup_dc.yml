@@ -1,0 +1,55 @@
+---
+# - name: Debug dc_info contents
+#   debug:
+#     var: dc_info
+
+# - name: Ensure outputs directory exists
+#   file:
+#     path: outputs
+#     state: directory
+#     mode: '0755'
+
+- name: Fail if DeploymentConfig not found, cannot backup
+  fail:
+    msg: "DeploymentConfig {{ dc_name }} not found, cannot backup."
+  when: dc_info.resources | length == 0
+
+- name: Debug dc_info resources length
+  debug:
+    msg: "dc_info.resources length is {{ dc_info.resources | length }}"
+
+- name: Remove managedFields from DeploymentConfig metadata (in memory)
+  set_fact:
+    dc_cleaned: >-
+      {{
+        dc_info.resources[0] | combine({
+          'metadata': (dc_info.resources[0].metadata | dict2items
+            | rejectattr('key', 'equalto', 'managedFields')
+            | items2dict)
+        })
+      }}
+  when:
+    - dc_info.resources | length > 0
+    - "'managedFields' in dc_info.resources[0].metadata"
+
+- name: Use raw DeploymentConfig when no managedFields exist
+  set_fact:
+    dc_cleaned: "{{ dc_info.resources[0] }}"
+  when:
+    - dc_info.resources | length > 0
+    - "'managedFields' not in dc_info.resources[0].metadata"
+
+- name: Backup DeploymentConfig to file (without managedFields)
+  copy:
+    content: "{{ dc_cleaned | to_nice_yaml }}"
+    dest: "outputs/{{ dc_name }}-dc-backup.yaml"
+  when:
+    - dc_info.resources | length > 0
+    - not ansible_check_mode
+
+- name: Set backup_path fact
+  set_fact:
+    backup_path: "outputs/{{ dc_name }}-dc-backup.yaml"
+  when:
+    - dc_info.resources | length > 0
+

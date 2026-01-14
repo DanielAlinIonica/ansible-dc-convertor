@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iws-authentication-service-prod-backend-deployment
+  namespace: ci-iws
+  labels:
+    app: iws-authentication-service-prod
+    app.kubernetes.io/part-of: iws-authentication-service-prod
+    app.openshift.io/runtime: nodejs
+    template: iws-authentication-service-backend
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"iws-authentication-service-prod-backend:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"iws-authentication-service-prod-backend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: iws-authentication-service-prod-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: iws-authentication-service-prod-backend
+    spec:
+      containers:
+        - env:
+            - name: DB_CONNECTION_STRING
+              valueFrom:
+                configMapKeyRef:
+                  key: DB_CONNECTION_STRING
+                  name: iws-authentication-service-prod
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  key: NODE_ENV
+                  name: iws-authentication-service-prod
+            - name: DEBUG
+              value: '*'
+          envFrom:
+            - configMapRef:
+                name: iws-authentication-service-prod
+            - secretRef:
+                name: iws-auth-secret
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/iws-authentication-service-prod-backend@sha256:3a840dc02c5dd4740b4cb031ea374afcda059c90220c6a76de9187cff9e82e61
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: iws-authentication-service-prod-backend
+          ports:
+            - containerPort: 3030
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 600m
+              memory: 600Mi
+            requests:
+              cpu: 50m
+              memory: 200Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: packages/common-services/IwsAuthenticationService/api/config/production.json
+              name: iws-authentication-service-prod
+              subPath: production.json
+            - mountPath: packages/common-services/IwsAuthenticationService/api/migrationTemplates/generated
+              name: generated-migrations
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsUser: 92680
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - configMap:
+            defaultMode: 420
+            items:
+              - key: production.json
+                path: production.json
+            name: iws-authentication-service-prod
+          name: iws-authentication-service-prod
+        - emptyDir: {}
+          name: generated-migrations

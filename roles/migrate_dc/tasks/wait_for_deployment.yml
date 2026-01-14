@@ -1,0 +1,17 @@
+- name: Wait for Deployment to have at least 1 ready replica
+  vars:
+    wait_retries: 50  # 30 * 10s = 5 minutes max wait
+  until: deployment_status.resources[0].status.readyReplicas | default(0) | int >= 1
+  retries: "{{ wait_retries }}"
+  delay: 10
+  k8s_info:
+    api_version: apps/v1
+    kind: Deployment
+    name: "{{ dc_name }}-deployment"
+    namespace: "{{ namespace }}"
+  register: deployment_status
+
+- name: Debug deployment status if not ready
+  when: deployment_status.resources[0].status.readyReplicas | default(0) | int < 1
+  debug:
+    var: deployment_status.resources[0].status

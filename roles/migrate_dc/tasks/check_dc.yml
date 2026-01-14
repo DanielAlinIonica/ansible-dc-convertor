@@ -1,0 +1,33 @@
+- name: Check DeploymentConfig existence and replicas
+  block:
+    - name: Get DeploymentConfig
+      k8s_info:
+        api_version: apps.openshift.io/v1
+        kind: DeploymentConfig
+        name: "{{ dc_name }}"
+        namespace: "{{ namespace }}"
+      register: dc_info
+
+    - name: Exit if DeploymentConfig not found
+      when: dc_info.resources | length == 0
+      block:
+        - name: Notify DeploymentConfig not found, skip migration
+          debug:
+            msg: "✅ DeploymentConfig {{ dc_name }} not found in namespace {{ namespace }}. Nothing to migrate."
+        - meta: end_play
+
+    - name: Exit if replicas less than 1
+      when: (dc_info.resources[0].spec.replicas | default(0)) | int < 1
+      block:
+        - name: Notify DeploymentConfig has no replicas running, skip migration
+          debug:
+            msg: "✅ DeploymentConfig {{ dc_name }} has no replicas running. Skipping migration."
+        - meta: end_play
+
+    - name: Notify DeploymentConfig has replicas running, continue migration
+      debug:
+        msg: "✅ DeploymentConfig {{ dc_name }} has replicas running. Proceeding with migration."
+
+    - name: Set original replicas fact
+      set_fact:
+        dc_replicas_original: "{{ dc_info.resources[0].spec.replicas }}"

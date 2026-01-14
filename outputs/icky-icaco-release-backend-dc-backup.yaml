@@ -1,0 +1,200 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        app.openshift.io/connects-to: '[{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","name":"release-mysql-db"}]'
+        meta.helm.sh/release-name: icky-icaco-release
+        meta.helm.sh/release-namespace: ci-iws
+    creationTimestamp: '2024-07-19T08:46:09Z'
+    generation: 42
+    labels:
+        app: icky-icaco-release
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/part-of: icky-icaco-release
+        app.openshift.io/runtime: nodejs
+        env-type: release
+        template: icky-icaco-release
+    name: icky-icaco-release-backend
+    namespace: ci-iws
+    resourceVersion: '3376341227'
+    uid: 1ccdd2f9-4a1e-461a-a0ab-f78580b3e714
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: icky-icaco-release-backend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: icky-icaco-release-backend
+        spec:
+            containers:
+            -   env:
+                -   name: DB_CONNECTION_STRING
+                    valueFrom:
+                        configMapKeyRef:
+                            key: DB_CONNECTION_STRING
+                            name: icky-icaco-release
+                -   name: NODE_ENV
+                    valueFrom:
+                        configMapKeyRef:
+                            key: NODE_ENV
+                            name: icky-icaco-release
+                -   name: no_proxy
+                    value: iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud
+                -   name: DEBUG
+                    value: '*'
+                envFrom:
+                -   configMapRef:
+                        name: icky-icaco-release
+                -   secretRef:
+                        name: beat-oracle
+                -   configMapRef:
+                        name: releases-api-config
+                -   secretRef:
+                        name: iws-auth-secret-release
+                image: image-registry.openshift-image-registry.svc:5000/ci-iws/icky-icaco-release-backend@sha256:6ad700db2545e0c9f0554b3ec36c44c733298d503e3a0df8f215b5563ce12244
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 300
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: icky-icaco-release-backend
+                ports:
+                -   containerPort: 3030
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 200m
+                        memory: 200Mi
+                    requests:
+                        cpu: 10m
+                        memory: 100Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /packages/prototypes/IckyIcaco/api/src/data_import/data/
+                    name: generic-pvc
+            dnsPolicy: ClusterFirst
+            initContainers:
+            -   command:
+                - /bin/bash
+                - /init-scripts/init-script.sh
+                env:
+                -   name: MYSQL_ROOT_PASSWORD
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-root-password
+                            name: release-mysql-db
+                -   name: MYSQL_USER
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-user
+                            name: icky-icaco-release-db
+                -   name: MYSQL_PASSWORD
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-password
+                            name: icky-icaco-release-db
+                -   name: MYSQL_DATABASE
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-name
+                            name: icky-icaco-release-db
+                image: mysql:latest
+                imagePullPolicy: Always
+                name: init-mysql
+                resources:
+                    limits:
+                        cpu: 50m
+                        memory: 100Mi
+                    requests:
+                        cpu: 5m
+                        memory: 10Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /init-scripts
+                    name: init-script-volume
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext:
+                runAsUser: 92680
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   name: generic-pvc
+                persistentVolumeClaim:
+                    claimName: generic-pvc
+            -   configMap:
+                    defaultMode: 420
+                    name: mysql-init-script
+                name: init-script-volume
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - icky-icaco-release-backend
+            from:
+                kind: ImageStreamTag
+                name: icky-icaco-release-backend:latest
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/icky-icaco-release-backend@sha256:6ad700db2545e0c9f0554b3ec36c44c733298d503e3a0df8f215b5563ce12244
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-11-26T14:55:35Z'
+        lastUpdateTime: '2025-11-26T14:55:35Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    -   lastTransitionTime: '2025-12-02T09:19:10Z'
+        lastUpdateTime: '2025-12-02T09:19:14Z'
+        message: replication controller "icky-icaco-release-backend-39" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    details:
+        causes:
+        -   imageTrigger:
+                from:
+                    kind: DockerImage
+                    name: image-registry.openshift-image-registry.svc:5000/ci-iws/icky-icaco-release-backend@sha256:6ad700db2545e0c9f0554b3ec36c44c733298d503e3a0df8f215b5563ce12244
+            type: ImageChange
+        message: image change
+    latestVersion: 39
+    observedGeneration: 42
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

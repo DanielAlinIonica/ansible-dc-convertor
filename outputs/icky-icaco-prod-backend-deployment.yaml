@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: icky-icaco-prod-backend-deployment
+  namespace: ci-iws
+  labels:
+    app: icky-icaco-prod
+    app.kubernetes.io/part-of: icky-icaco-prod
+    app.openshift.io/runtime: nodejs
+    env-type: prod
+    template: icky-icaco-prod-frontend-backend
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"icky-icaco-prod-backend:stable"},"fieldPath":"spec.template.spec.containers[?(@.name==\"icky-icaco-prod-backend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: icky-icaco-prod-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: icky-icaco-prod-backend
+    spec:
+      containers:
+        - env:
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  key: NODE_ENV
+                  name: icky-icaco-prod
+          envFrom:
+            - configMapRef:
+                name: icky-icaco-prod
+            - secretRef:
+                name: iws-auth-secret
+            - secretRef:
+                name: beat-oracle
+            - configMapRef:
+                name: common-api-config
+            - secretRef:
+                name: incubator-api
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/icky-icaco-prod-backend@sha256:6ad700db2545e0c9f0554b3ec36c44c733298d503e3a0df8f215b5563ce12244
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 120
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: icky-icaco-prod-backend
+          ports:
+            - containerPort: 3030
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 100m
+              memory: 400Mi
+            requests:
+              cpu: 10m
+              memory: 100Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /packages/prototypes/IckyIcaco/api/src/data_import/data/
+              name: generic-pvc
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsUser: 92680
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: generic-pvc
+          persistentVolumeClaim:
+            claimName: generic-pvc

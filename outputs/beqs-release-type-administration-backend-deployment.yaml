@@ -1,0 +1,127 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beqs-release-type-administration-backend-deployment
+  namespace: ci-iws
+  labels:
+    app: beqs-release-type-administration
+    app.kubernetes.io/part-of: beqs-release-type-administration
+    app.openshift.io/runtime: nodejs
+    template: beqs-release-type-administration-frontend-backend
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"beqs-release-type-administration-backend:stable"},"fieldPath":"spec.template.spec.containers[?(@.name==\"beqs-release-type-administration-backend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: beqs-release-type-administration-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: beqs-release-type-administration-backend
+    spec:
+      containers:
+        - env:
+            - name: DB_CONNECTION_STRING
+              valueFrom:
+                configMapKeyRef:
+                  key: DB_CONNECTION_STRING
+                  name: beqs-release-type-administration
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  key: NODE_ENV
+                  name: beqs-release-type-administration
+            - name: NODE_BEAT_ORACLEDB_CONNECTIONSTRING
+              valueFrom:
+                secretKeyRef:
+                  key: NODE_BEAT_ORACLEDB_CONNECTIONSTRING
+                  name: achy-apricot-beat-oracle
+            - name: NODE_BEAT_ORACLEDB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: NODE_BEAT_ORACLEDB_PASSWORD
+                  name: achy-apricot-beat-oracle
+            - name: NODE_BEAT_ORACLEDB_USER
+              valueFrom:
+                secretKeyRef:
+                  key: NODE_BEAT_ORACLEDB_USER
+                  name: achy-apricot-beat-oracle
+            - name: no_proxy
+              value: iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud,iws-api-key-interceptor-prod-backend.apps.de3pro.osh.ipz001.internal.bosch.cloud
+          envFrom:
+            - configMapRef:
+                name: beqs-release-type-administration
+            - secretRef:
+                name: beqs-api-key
+            - secretRef:
+                name: iws-auth-secret
+            - configMapRef:
+                name: logstash-connection
+            - secretRef:
+                name: incubator-api
+            - secretRef:
+                name: solace-prod
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/beqs-release-type-administration-backend@sha256:cb70e58d6d51c466c34f033267a2d7b25995bc02bfdca5df645880745c19e456
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: beqs-release-type-administration-backend
+          ports:
+            - containerPort: 3030
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 3030
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 500m
+              memory: 400Mi
+            requests:
+              cpu: 150m
+              memory: 200Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: packages/BEQS/release-type-administration/api/config/production.json
+              name: beqs-release-type-administration
+              subPath: production.json
+            - mountPath: /packages/BEQS/release-type-administration/api/src/data_import/data/
+              name: generic-pvc
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsUser: 92680
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - configMap:
+            defaultMode: 420
+            items:
+              - key: production.json
+                path: production.json
+            name: beqs-release-type-administration
+          name: beqs-release-type-administration
+        - name: generic-pvc
+          persistentVolumeClaim:
+            claimName: generic-pvc

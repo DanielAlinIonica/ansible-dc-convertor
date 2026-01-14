@@ -1,0 +1,15 @@
+- name: Scale down original DC
+  k8s_scale:
+    api_version: apps.openshift.io/v1
+    kind: DeploymentConfig
+    name: "{{ dc_name }}"
+    namespace: "{{ namespace }}"
+    replicas: 0
+  check_mode: "{{ ansible_check_mode }}"
+
+- name: Success message with OpenShift + Ansible vibe
+  ansible.builtin.debug:
+    msg: |
+      ✅ OpenShift deployment conversion => successfully.
+         🚀 Powered by Ansible
+

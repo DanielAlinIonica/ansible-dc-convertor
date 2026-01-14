@@ -1,0 +1,6 @@
+---
+- name: Apply new Deployment
+  k8s:
+    state: present
+    src: "outputs/{{ dc_name }}-deployment.yaml"
+  check_mode: "{{ ansible_check_mode }}"

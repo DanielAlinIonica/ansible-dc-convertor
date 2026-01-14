@@ -1,0 +1,227 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        app.openshift.io/connects-to: '[{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","name":"release-mysql-db"}]'
+        meta.helm.sh/release-name: friendly-fig-release
+        meta.helm.sh/release-namespace: ci-iws
+    creationTimestamp: '2024-07-10T09:16:16Z'
+    generation: 55
+    labels:
+        app: friendly-fig-release
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/part-of: friendly-fig-release
+        app.openshift.io/runtime: nodejs
+        env-type: release
+        template: friendly-fig-release
+    name: friendly-fig-release-backend
+    namespace: ci-iws
+    resourceVersion: '3176272710'
+    uid: bc6986cc-db02-47b9-831b-be77de29e231
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: friendly-fig-release-backend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: friendly-fig-release-backend
+        spec:
+            containers:
+            -   env:
+                -   name: AD_SERVICE_BASE_URL
+                    valueFrom:
+                        secretKeyRef:
+                            key: AD_SERVICE_URL
+                            name: adservice-base-url
+                -   name: AD_SERVICE_URL
+                    valueFrom:
+                        secretKeyRef:
+                            key: AD_SERVICE_URL
+                            name: adservice-base-url
+                -   name: AD_SERVICE_API_KEY
+                    valueFrom:
+                        secretKeyRef:
+                            key: apiKey
+                            name: adservice-api-key
+                -   name: TR_OAUTH_CLIENT_ID
+                    valueFrom:
+                        secretKeyRef:
+                            key: TR_OAUTH_CLIENT_ID
+                            name: friendly-fig-oauth
+                -   name: TR_OAUTH_CLIENT_SECRET
+                    valueFrom:
+                        secretKeyRef:
+                            key: TR_OAUTH_CLIENT_SECRET
+                            name: friendly-fig-oauth
+                -   name: DB_CONNECTION_STRING
+                    valueFrom:
+                        configMapKeyRef:
+                            key: DB_CONNECTION_STRING
+                            name: friendly-fig-release
+                -   name: NODE_ENV
+                    valueFrom:
+                        configMapKeyRef:
+                            key: NODE_ENV
+                            name: friendly-fig-release
+                -   name: OAUTH_PREFIX_URL
+                    value: /iws-incubator/friendly-fig-release/api/oauth
+                -   name: TR_OAUTH_CALLBACK
+                    value: https://rb-wam.bosch.com/iws-incubator/friendly-fig-release/api/oauth/tracker02/authenticate
+                -   name: TR_OAUTH_REDIRECT_URI
+                    value: https://rb-wam.bosch.com/iws-incubator/friendly-fig-release/api/oauth/tracker02/callback
+                -   name: no_proxy
+                    value: iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud
+                -   name: IWS_AUTH_JWT_EXPIRES_IN
+                    valueFrom:
+                        configMapKeyRef:
+                            key: IWS_AUTH_JWT_EXPIRES_IN
+                            name: friendly-fig-release
+                envFrom:
+                -   configMapRef:
+                        name: friendly-fig-release
+                -   secretRef:
+                        name: iws-auth-secret-release
+                image: image-registry.openshift-image-registry.svc:5000/ci-iws/friendly-fig-release-backend@sha256:de8586a9c3f07512fe4136c770a0c15ea5aa0e38f67901e49818102b3d140cb9
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 300
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: friendly-fig-release-backend
+                ports:
+                -   containerPort: 3030
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 500m
+                        memory: 800Mi
+                    requests:
+                        cpu: 10m
+                        memory: 100Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+            dnsPolicy: ClusterFirst
+            initContainers:
+            -   command:
+                - /bin/bash
+                - /init-scripts/init-script.sh
+                env:
+                -   name: MYSQL_ROOT_PASSWORD
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-root-password
+                            name: release-mysql-db
+                -   name: MYSQL_USER
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-user
+                            name: friendly-fig-release-db
+                -   name: MYSQL_PASSWORD
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-password
+                            name: friendly-fig-release-db
+                -   name: MYSQL_DATABASE
+                    valueFrom:
+                        secretKeyRef:
+                            key: database-name
+                            name: friendly-fig-release-db
+                image: mysql:latest
+                imagePullPolicy: Always
+                name: init-mysql
+                resources:
+                    limits:
+                        cpu: 50m
+                        memory: 100Mi
+                    requests:
+                        cpu: 5m
+                        memory: 50Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /init-scripts
+                    name: init-script-volume
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext:
+                runAsUser: 92680
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   name: generic-pvc
+                persistentVolumeClaim:
+                    claimName: generic-pvc
+            -   configMap:
+                    defaultMode: 420
+                    name: mysql-init-script
+                name: init-script-volume
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - friendly-fig-release-backend
+            from:
+                kind: ImageStreamTag
+                name: friendly-fig-release-backend:latest
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/friendly-fig-release-backend@sha256:de8586a9c3f07512fe4136c770a0c15ea5aa0e38f67901e49818102b3d140cb9
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-08-14T06:22:55Z'
+        lastUpdateTime: '2025-08-14T06:22:55Z'
+        message: replication controller "friendly-fig-release-backend-45" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    -   lastTransitionTime: '2025-10-06T17:10:44Z'
+        lastUpdateTime: '2025-10-06T17:10:44Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    details:
+        causes:
+        -   imageTrigger:
+                from:
+                    kind: DockerImage
+                    name: image-registry.openshift-image-registry.svc:5000/ci-iws/friendly-fig-release-backend@sha256:de8586a9c3f07512fe4136c770a0c15ea5aa0e38f67901e49818102b3d140cb9
+            type: ImageChange
+        message: image change
+    latestVersion: 45
+    observedGeneration: 55
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

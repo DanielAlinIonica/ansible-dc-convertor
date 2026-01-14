@@ -1,0 +1,117 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: icky-icaco-release-frontend-deployment
+  namespace: ci-iws
+  labels:
+    app: icky-icaco-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: icky-icaco-release
+    app.openshift.io/runtime: nginx
+    env-type: release
+    template: icky-icaco-release
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"icky-icaco-release-frontend:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"icky-icaco-release-frontend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: icky-icaco-release-frontend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: icky-icaco-release-frontend
+    spec:
+      containers:
+        - image: image-registry.openshift-image-registry.svc:5000/ci-iws/icky-icaco-release-frontend@sha256:1708c573bb0ea468798f0cbed9c8c35515bd3a14c61097480c0bb44f7e7d5132
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 120
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: icky-icaco-release-frontend
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 10m
+              memory: 50Mi
+            requests:
+              cpu: 1m
+              memory: 10Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /etc/nginx/conf.d/default.conf
+              name: icky-icaco-release
+              subPath: nginx.conf
+            - mountPath: /var/www/config.js
+              name: icky-icaco-release
+              subPath: config.js
+            - mountPath: /var/www/legal.js
+              name: iws-legal-notice
+              subPath: legal.js
+            - mountPath: /var/www/route-config.js
+              name: beqs-navigation-router-config-release
+              subPath: route-config.js
+            - mountPath: /var/www/globalConfig.js
+              name: global-frontend-config-release
+              subPath: globalConfig.js
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - configMap:
+            defaultMode: 420
+            items:
+              - key: nginx.conf
+                path: nginx.conf
+              - key: config.js
+                path: config.js
+            name: icky-icaco-release
+          name: icky-icaco-release
+        - configMap:
+            defaultMode: 420
+            items:
+              - key: legal.js
+                path: legal.js
+            name: iws-legal-notice
+          name: iws-legal-notice
+        - configMap:
+            defaultMode: 420
+            items:
+              - key: route-config.js
+                path: route-config.js
+            name: beqs-navigation-router-config-release
+          name: beqs-navigation-router-config-release
+        - configMap:
+            defaultMode: 42
+            items:
+              - key: globalConfig.js
+                path: globalConfig.js
+            name: global-frontend-config-release
+          name: global-frontend-config-release

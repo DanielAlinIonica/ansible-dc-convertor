@@ -1,0 +1,157 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        app.openshift.io/connects-to: '[{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","name":"zingy-zalzalak-prod-backend"}]'
+        meta.helm.sh/release-name: zingy-zalzalak-prod
+        meta.helm.sh/release-namespace: ci-iws
+    creationTimestamp: '2024-07-02T14:04:40Z'
+    generation: 18
+    labels:
+        app: zingy-zalzalak-prod
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/part-of: zingy-zalzalak-prod
+        app.openshift.io/runtime: nginx
+        env-type: prod
+        template: zingy-zalzalak-prod
+    name: zingy-zalzalak-prod-frontend
+    namespace: ci-iws
+    resourceVersion: '3401625129'
+    uid: 2199eb30-cc79-4cad-a669-cb7149aca1e6
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: zingy-zalzalak-prod-frontend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: zingy-zalzalak-prod-frontend
+        spec:
+            containers:
+            -   image: image-registry.openshift-image-registry.svc:5000/ci-iws/zingy-zalzalak-prod-frontend@sha256:72ed217363b53542c27363a61a9c0c1490f433e94b193412678c21329f6ba9b4
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 8080
+                        scheme: HTTP
+                    initialDelaySeconds: 120
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: zingy-zalzalak-prod-frontend
+                ports:
+                -   containerPort: 8080
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 8080
+                        scheme: HTTP
+                    initialDelaySeconds: 5
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 10m
+                        memory: 50Mi
+                    requests:
+                        cpu: 1m
+                        memory: 10Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /etc/nginx/conf.d/default.conf
+                    name: zingy-zalzalak-prod
+                    subPath: nginx.conf
+                -   mountPath: /var/www/config.js
+                    name: zingy-zalzalak-prod
+                    subPath: config.js
+                -   mountPath: /var/www/legal.js
+                    name: iws-legal-notice
+                    subPath: legal.js
+                -   mountPath: /var/www/globalConfig.js
+                    name: global-frontend-config
+                    subPath: globalConfig.js
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext: {}
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: globalConfig.js
+                        path: globalConfig.js
+                    name: global-frontend-config
+                name: global-frontend-config
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: nginx.conf
+                        path: nginx.conf
+                    -   key: config.js
+                        path: config.js
+                    name: zingy-zalzalak-prod
+                name: zingy-zalzalak-prod
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: legal.js
+                        path: legal.js
+                    name: iws-legal-notice
+                name: iws-legal-notice
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - zingy-zalzalak-prod-frontend
+            from:
+                kind: ImageStreamTag
+                name: zingy-zalzalak-prod-frontend:stable
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/zingy-zalzalak-prod-frontend@sha256:72ed217363b53542c27363a61a9c0c1490f433e94b193412678c21329f6ba9b4
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-12-05T10:07:22Z'
+        lastUpdateTime: '2025-12-05T10:07:22Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    -   lastTransitionTime: '2025-12-08T12:51:47Z'
+        lastUpdateTime: '2025-12-08T12:51:51Z'
+        message: replication controller "zingy-zalzalak-prod-frontend-14" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    details:
+        causes:
+        -   type: Manual
+        message: manual change
+    latestVersion: 14
+    observedGeneration: 18
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

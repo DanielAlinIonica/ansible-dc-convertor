@@ -1,0 +1,148 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","metadata":{"annotations":{},"labels":{"app":"icky-icaco-prod","app.kubernetes.io/part-of":"icky-icaco-prod","app.openshift.io/runtime":"nodejs","env-type":"prod","template":"icky-icaco-prod-frontend-backend"},"name":"icky-icaco-prod-backend","namespace":"ci-iws"},"spec":{"replicas":1,"revisionHistoryLimit":10,"selector":{"deploymentconfig":"icky-icaco-prod-backend"},"strategy":{"activeDeadlineSeconds":21600,"resources":{},"rollingParams":{"intervalSeconds":1,"maxSurge":"25%","maxUnavailable":"25%","timeoutSeconds":600,"updatePeriodSeconds":1},"type":"Rolling"},"template":{"metadata":{"labels":{"deploymentconfig":"icky-icaco-prod-backend"}},"spec":{"containers":[{"env":[{"name":"NODE_ENV","valueFrom":{"configMapKeyRef":{"key":"NODE_ENV","name":"icky-icaco-prod"}}}],"envFrom":[{"configMapRef":{"name":"icky-icaco-prod"}}],"image":"icky-icaco-prod-backend:latest","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":3030,"scheme":"HTTP"},"initialDelaySeconds":120,"periodSeconds":50,"successThreshold":1,"timeoutSeconds":1},"name":"icky-icaco-prod-backend","ports":[{"containerPort":3030,"protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":3030,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1},"resources":{"limits":{"cpu":"100m","memory":"400Mi"},"requests":{"cpu":"10m","memory":"100Mi"}},"volumeMounts":[{"mountPath":"/packages/prototypes/IckyIcaco/api/src/data_import/data/","name":"generic-pvc"}]}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{"runAsUser":92680},"terminationGracePeriodSeconds":30,"volumes":[{"name":"generic-pvc","persistentVolumeClaim":{"claimName":"generic-pvc"}}]}},"test":false,"triggers":[{"imageChangeParams":{"automatic":true,"containerNames":["icky-icaco-prod-backend"],"from":{"kind":"ImageStreamTag","name":"icky-icaco-prod-backend:latest"}},"type":"ImageChange"},{"type":"ConfigChange"}]},"status":{"availableReplicas":0,"latestVersion":0,"observedGeneration":0,"replicas":0,"unavailableReplicas":0,"updatedReplicas":0}}
+
+            '
+    creationTimestamp: '2023-06-16T12:28:35Z'
+    generation: 42
+    labels:
+        app: icky-icaco-prod
+        app.kubernetes.io/part-of: icky-icaco-prod
+        app.openshift.io/runtime: nodejs
+        env-type: prod
+        template: icky-icaco-prod-frontend-backend
+    name: icky-icaco-prod-backend
+    namespace: ci-iws
+    resourceVersion: '3380529167'
+    uid: 3a4a6491-e4c9-4cbf-af3e-340524b71a79
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: icky-icaco-prod-backend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: icky-icaco-prod-backend
+        spec:
+            containers:
+            -   env:
+                -   name: NODE_ENV
+                    valueFrom:
+                        configMapKeyRef:
+                            key: NODE_ENV
+                            name: icky-icaco-prod
+                envFrom:
+                -   configMapRef:
+                        name: icky-icaco-prod
+                -   secretRef:
+                        name: iws-auth-secret
+                -   secretRef:
+                        name: beat-oracle
+                -   configMapRef:
+                        name: common-api-config
+                -   secretRef:
+                        name: incubator-api
+                image: image-registry.openshift-image-registry.svc:5000/ci-iws/icky-icaco-prod-backend@sha256:6ad700db2545e0c9f0554b3ec36c44c733298d503e3a0df8f215b5563ce12244
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 120
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: icky-icaco-prod-backend
+                ports:
+                -   containerPort: 3030
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 100m
+                        memory: 400Mi
+                    requests:
+                        cpu: 10m
+                        memory: 100Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /packages/prototypes/IckyIcaco/api/src/data_import/data/
+                    name: generic-pvc
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext:
+                runAsUser: 92680
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   name: generic-pvc
+                persistentVolumeClaim:
+                    claimName: generic-pvc
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - icky-icaco-prod-backend
+            from:
+                kind: ImageStreamTag
+                name: icky-icaco-prod-backend:stable
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/icky-icaco-prod-backend@sha256:6ad700db2545e0c9f0554b3ec36c44c733298d503e3a0df8f215b5563ce12244
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-11-26T15:07:29Z'
+        lastUpdateTime: '2025-11-26T15:07:29Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    -   lastTransitionTime: '2025-12-03T09:31:47Z'
+        lastUpdateTime: '2025-12-03T09:31:50Z'
+        message: replication controller "icky-icaco-prod-backend-38" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    details:
+        causes:
+        -   imageTrigger:
+                from:
+                    kind: DockerImage
+                    name: image-registry.openshift-image-registry.svc:5000/ci-iws/icky-icaco-prod-backend@sha256:6ad700db2545e0c9f0554b3ec36c44c733298d503e3a0df8f215b5563ce12244
+            type: ImageChange
+        message: image change
+    latestVersion: 38
+    observedGeneration: 42
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

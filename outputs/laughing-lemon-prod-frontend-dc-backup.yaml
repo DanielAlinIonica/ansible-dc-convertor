@@ -1,0 +1,166 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        app.openshift.io/connects-to: '[{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","name":"laughing-lemon-prod-api-mock"}]'
+        kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","metadata":{"annotations":{"app.openshift.io/connects-to":"[{\"apiVersion\":\"apps.openshift.io/v1\",\"kind\":\"DeploymentConfig\",\"name\":\"laughing-lemon-prod-api-mock\"}]"},"labels":{"app":"laughing-lemon-prod","app.kubernetes.io/part-of":"laughing-lemon-prod","app.openshift.io/runtime":"nginx","env-type":"prod","template":"laughing-lemon-prod-frontend-backend"},"name":"laughing-lemon-prod-frontend","namespace":"ci-iws"},"spec":{"replicas":1,"revisionHistoryLimit":10,"selector":{"deploymentconfig":"laughing-lemon-prod-frontend"},"strategy":{"activeDeadlineSeconds":21600,"resources":{},"rollingParams":{"intervalSeconds":1,"maxSurge":"25%","maxUnavailable":"25%","timeoutSeconds":600,"updatePeriodSeconds":1},"type":"Rolling"},"template":{"metadata":{"labels":{"deploymentconfig":"laughing-lemon-prod-frontend"}},"spec":{"containers":[{"image":"laughing-lemon-prod-frontend:latest","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":8080,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":50,"successThreshold":1,"timeoutSeconds":1},"name":"laughing-lemon-prod-frontend","ports":[{"containerPort":8080,"protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":8080,"scheme":"HTTP"},"initialDelaySeconds":5,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1},"resources":{"limits":{"cpu":"10m","memory":"50Mi"},"requests":{"cpu":"1m","memory":"10Mi"}},"volumeMounts":[{"mountPath":"/etc/nginx/conf.d/default.conf","name":"laughing-lemon-prod","subPath":"nginx.conf"},{"mountPath":"/var/www/config.js","name":"laughing-lemon-prod","subPath":"config.js"}]}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{},"terminationGracePeriodSeconds":30,"volumes":[{"configMap":{"defaultMode":420,"items":[{"key":"nginx.conf","path":"nginx.conf"},{"key":"config.js","path":"config.js"}],"name":"laughing-lemon-prod"},"name":"laughing-lemon-prod"}]}},"test":false,"triggers":[{"imageChangeParams":{"automatic":true,"containerNames":["laughing-lemon-prod-frontend"],"from":{"kind":"ImageStreamTag","name":"laughing-lemon-prod-frontend:latest"}},"type":"ImageChange"},{"type":"ConfigChange"}]},"status":{"availableReplicas":0,"latestVersion":0,"observedGeneration":0,"replicas":0,"unavailableReplicas":0,"updatedReplicas":0}}
+
+            '
+    creationTimestamp: '2023-08-29T08:05:11Z'
+    generation: 52
+    labels:
+        app: laughing-lemon-prod
+        app.kubernetes.io/part-of: laughing-lemon-prod
+        app.openshift.io/runtime: nginx
+        env-type: prod
+        template: laughing-lemon-prod-frontend-backend
+    name: laughing-lemon-prod-frontend
+    namespace: ci-iws
+    resourceVersion: '3436219426'
+    uid: 1333ebe1-bbe3-4d69-986c-d404fb7777cc
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: laughing-lemon-prod-frontend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: laughing-lemon-prod-frontend
+        spec:
+            containers:
+            -   image: image-registry.openshift-image-registry.svc:5000/ci-iws/laughing-lemon-prod-frontend@sha256:538a0a4aa46c4520aabd1d90d39bb2a9540097a0a3875ec60c4f1e0dc07bb789
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 8080
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: laughing-lemon-prod-frontend
+                ports:
+                -   containerPort: 8080
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 8080
+                        scheme: HTTP
+                    initialDelaySeconds: 5
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 10m
+                        memory: 50Mi
+                    requests:
+                        cpu: 1m
+                        memory: 10Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /var/www/route-config.js
+                    name: beqs-navigation-router-config
+                    subPath: route-config.js
+                -   mountPath: /var/www/globalConfig.js
+                    name: global-frontend-config
+                    subPath: globalConfig.js
+                -   mountPath: /etc/nginx/conf.d/default.conf
+                    name: laughing-lemon-prod
+                    subPath: nginx.conf
+                -   mountPath: /var/www/config.js
+                    name: laughing-lemon-prod
+                    subPath: config.js
+                -   mountPath: /var/www/js/newrelic.js
+                    name: laughing-lemon-prod
+                    subPath: NEW_RELIC_BROWSER_SCRIPT
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext: {}
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: globalConfig.js
+                        path: globalConfig.js
+                    name: global-frontend-config
+                name: global-frontend-config
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: route-config.js
+                        path: route-config.js
+                    name: beqs-navigation-router-config-prod
+                name: beqs-navigation-router-config
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: nginx.conf
+                        path: nginx.conf
+                    -   key: config.js
+                        path: config.js
+                    -   key: NEW_RELIC_BROWSER_SCRIPT
+                        path: NEW_RELIC_BROWSER_SCRIPT
+                    name: laughing-lemon-prod
+                name: laughing-lemon-prod
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - laughing-lemon-prod-frontend
+            from:
+                kind: ImageStreamTag
+                name: laughing-lemon-prod-frontend:stable
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/laughing-lemon-prod-frontend@sha256:538a0a4aa46c4520aabd1d90d39bb2a9540097a0a3875ec60c4f1e0dc07bb789
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-12-10T16:08:26Z'
+        lastUpdateTime: '2025-12-10T16:08:26Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    -   lastTransitionTime: '2025-12-16T10:42:10Z'
+        lastUpdateTime: '2025-12-16T10:42:14Z'
+        message: replication controller "laughing-lemon-prod-frontend-50" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    details:
+        causes:
+        -   imageTrigger:
+                from:
+                    kind: DockerImage
+                    name: image-registry.openshift-image-registry.svc:5000/ci-iws/laughing-lemon-prod-frontend@sha256:538a0a4aa46c4520aabd1d90d39bb2a9540097a0a3875ec60c4f1e0dc07bb789
+            type: ImageChange
+        message: image change
+    latestVersion: 50
+    observedGeneration: 52
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

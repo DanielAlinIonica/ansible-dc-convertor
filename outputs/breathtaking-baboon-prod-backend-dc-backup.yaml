@@ -1,0 +1,151 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        meta.helm.sh/release-name: breathtaking-baboon-prod
+        meta.helm.sh/release-namespace: ci-iws
+    creationTimestamp: '2024-10-08T17:07:22Z'
+    generation: 14
+    labels:
+        app: breathtaking-baboon-prod
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/part-of: breathtaking-baboon-prod
+        app.openshift.io/runtime: nodejs
+        env-type: prod
+        template: breathtaking-baboon-prod
+    name: breathtaking-baboon-prod-backend
+    namespace: ci-iws
+    resourceVersion: '3352850572'
+    uid: e3eb3fc0-8355-4db1-a0e9-51ee920fa6f1
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: breathtaking-baboon-prod-backend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: breathtaking-baboon-prod-backend
+        spec:
+            containers:
+            -   env:
+                -   name: DB_CONNECTION_STRING
+                    valueFrom:
+                        configMapKeyRef:
+                            key: DB_CONNECTION_STRING
+                            name: breathtaking-baboon-prod
+                -   name: NODE_ENV
+                    valueFrom:
+                        configMapKeyRef:
+                            key: NODE_ENV
+                            name: breathtaking-baboon-prod
+                -   name: no_proxy
+                    value: iws-incubator.apps.de3pro.osh.ipz001.internal.bosch.cloud,rb-artifactory.bosch.com
+                envFrom:
+                -   configMapRef:
+                        name: breathtaking-baboon-prod
+                -   secretRef:
+                        name: iws-auth-secret
+                -   secretRef:
+                        name: breathtaking-baboon
+                image: image-registry.openshift-image-registry.svc:5000/ci-iws/breathtaking-baboon-prod-backend@sha256:bd21cf8f05639f1558a47bae84420b6ceaf7d859950280e4d3182305d2743288
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 300
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: breathtaking-baboon-prod-backend
+                ports:
+                -   containerPort: 3030
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 400m
+                        memory: 1000Mi
+                    requests:
+                        cpu: 10m
+                        memory: 500Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /packages/prototypes/BreathtakingBaboon/api/src/utils/files
+                    name: generic-pvc
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext:
+                runAsUser: 92680
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   name: generic-pvc
+                persistentVolumeClaim:
+                    claimName: generic-pvc
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - breathtaking-baboon-prod-backend
+            from:
+                kind: ImageStreamTag
+                name: breathtaking-baboon-prod-backend:latest
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/breathtaking-baboon-prod-backend@sha256:bd21cf8f05639f1558a47bae84420b6ceaf7d859950280e4d3182305d2743288
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-10-23T09:37:21Z'
+        lastUpdateTime: '2025-10-23T09:37:25Z'
+        message: replication controller "breathtaking-baboon-prod-backend-13" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    -   lastTransitionTime: '2025-11-26T15:19:34Z'
+        lastUpdateTime: '2025-11-26T15:19:34Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    details:
+        causes:
+        -   imageTrigger:
+                from:
+                    kind: DockerImage
+                    name: image-registry.openshift-image-registry.svc:5000/ci-iws/breathtaking-baboon-prod-backend@sha256:bd21cf8f05639f1558a47bae84420b6ceaf7d859950280e4d3182305d2743288
+            type: ImageChange
+        message: image change
+    latestVersion: 13
+    observedGeneration: 14
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

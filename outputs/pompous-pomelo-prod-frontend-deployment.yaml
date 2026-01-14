@@ -1,0 +1,111 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pompous-pomelo-prod-frontend-deployment
+  namespace: ci-iws
+  labels:
+    app: pompous-pomelo-prod
+    app.kubernetes.io/part-of: pompous-pomelo-prod
+    app.openshift.io/runtime: nginx
+    env-type: prod
+    template: pompous-pomelo-prod-frontend-backend
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"pompous-pomelo-prod-frontend:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"pompous-pomelo-prod-frontend\")].image"}]'
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      deploymentconfig: pompous-pomelo-prod-frontend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        deploymentconfig: pompous-pomelo-prod-frontend
+    spec:
+      containers:
+        - image: image-registry.openshift-image-registry.svc:5000/ci-iws/pompous-pomelo-prod-frontend@sha256:637adb6196cd1507473696e89749f91d51079da4545cef9903edb7541c9f2e13
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 50
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: pompous-pomelo-prod-frontend
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              cpu: 10m
+              memory: 50Mi
+            requests:
+              cpu: 1m
+              memory: 10Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /var/www/route-config.js
+              name: beqs-navigation-router-config
+              subPath: route-config.js
+            - mountPath: /var/www/globalConfig.js
+              name: global-frontend-config
+              subPath: globalConfig.js
+            - mountPath: /etc/nginx/conf.d/default.conf
+              name: pompous-pomelo-prod
+              subPath: nginx.conf
+            - mountPath: /var/www/config.js
+              name: pompous-pomelo-prod
+              subPath: config.js
+            - mountPath: /var/www/js/newrelic.js
+              name: pompous-pomelo-prod
+              subPath: NEW_RELIC_BROWSER_SCRIPT
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - configMap:
+            defaultMode: 420
+            items:
+              - key: route-config.js
+                path: route-config.js
+            name: beqs-navigation-router-config-prod
+          name: beqs-navigation-router-config
+        - configMap:
+            defaultMode: 420
+            items:
+              - key: globalConfig.js
+                path: globalConfig.js
+            name: global-frontend-config
+          name: global-frontend-config
+        - configMap:
+            defaultMode: 420
+            items:
+              - key: nginx.conf
+                path: nginx.conf
+              - key: config.js
+                path: config.js
+              - key: NEW_RELIC_BROWSER_SCRIPT
+                path: NEW_RELIC_BROWSER_SCRIPT
+            name: pompous-pomelo-prod
+          name: pompous-pomelo-prod

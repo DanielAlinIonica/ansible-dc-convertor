@@ -1,0 +1,122 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    creationTimestamp: '2022-02-18T07:27:49Z'
+    generation: 23
+    labels:
+        app: mavdev-603
+        app.kubernetes.io/part-of: mav-dev-mavdev-603
+        app.openshift.io/runtime: nodejs
+    name: mav-dev-mavdev-603-backend
+    namespace: ci-iws
+    resourceVersion: '3520300260'
+    uid: f92e2f62-36d8-432f-a76d-fc5779c00541
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        app: mav-dev-mavdev-603-backend
+        deploymentconfig: mav-dev-mavdev-603-backend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                app: mav-dev-mavdev-603-backend
+                deploymentconfig: mav-dev-mavdev-603-backend
+        spec:
+            containers:
+            -   env:
+                -   name: NODE_ENV
+                    value: devtest
+                -   name: DATABASE_URL
+                    value: mysql://mav:mav@mav-dev-mavdev-603-db:3306/mav
+                -   name: API_BASE_PATH
+                    value: /v1
+                image: image-registry.openshift-image-registry.svc:5000/ci-iws/mav-dev-mavdev-603-backend@sha256:214af2bb631c1ae97aff110bc6cb3b89bcf64e48868f7cf2bf6819b63210d250
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /status
+                        port: 10010
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: mav-dev-mavdev-603-backend
+                ports:
+                -   containerPort: 10010
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /status
+                        port: 10010
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 100m
+                        memory: 500Mi
+                    requests:
+                        cpu: 30m
+                        memory: 200Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext: {}
+            terminationGracePeriodSeconds: 30
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - mav-dev-mavdev-603-backend
+            from:
+                kind: ImageStreamTag
+                name: mav-dev-mavdev-603-backend:latest
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/mav-dev-mavdev-603-backend@sha256:214af2bb631c1ae97aff110bc6cb3b89bcf64e48868f7cf2bf6819b63210d250
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-12-03T09:03:39Z'
+        lastUpdateTime: '2025-12-03T09:03:43Z'
+        message: replication controller "mav-dev-mavdev-603-backend-16" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    -   lastTransitionTime: '2026-01-03T19:38:55Z'
+        lastUpdateTime: '2026-01-03T19:38:55Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    details:
+        causes:
+        -   type: ConfigChange
+        message: config change
+    latestVersion: 16
+    observedGeneration: 23
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

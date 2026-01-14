@@ -1,0 +1,137 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        app.openshift.io/connects-to: '[{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","name":"api-key-management-prod-db"}]'
+        kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","metadata":{"annotations":{"app.openshift.io/connects-to":"[{\"apiVersion\":\"apps.openshift.io/v1\",\"kind\":\"DeploymentConfig\",\"name\":\"api-key-management-prod-db\"}]"},"labels":{"app":"api-key-management-prod","app.kubernetes.io/part-of":"api-key-management-prod","app.openshift.io/runtime":"nodejs","env-type":"production","template":"api-key-management-all"},"name":"api-key-management-prod-backend","namespace":"ci-iws"},"spec":{"replicas":1,"revisionHistoryLimit":10,"selector":{"deploymentconfig":"api-key-management-prod-backend"},"strategy":{"activeDeadlineSeconds":21600,"resources":{},"rollingParams":{"intervalSeconds":1,"maxSurge":"25%","maxUnavailable":"25%","timeoutSeconds":600,"updatePeriodSeconds":1},"type":"Rolling"},"template":{"metadata":{"labels":{"deploymentconfig":"api-key-management-prod-backend"}},"spec":{"containers":[{"env":[{"name":"DB_CONNECTION_STRING","valueFrom":{"configMapKeyRef":{"key":"DB_CONNECTION_STRING","name":"api-key-management-prod"}}},{"name":"NODE_ENV","valueFrom":{"configMapKeyRef":{"key":"NODE_ENV","name":"api-key-management-prod"}}}],"envFrom":[{"configMapRef":{"name":"api-key-management-prod"}}],"image":"api-key-management-prod-backend:latest","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":3030,"scheme":"HTTP"},"initialDelaySeconds":300,"periodSeconds":50,"successThreshold":1,"timeoutSeconds":1},"name":"api-key-management-prod-backend","ports":[{"containerPort":3030,"protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":3030,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1},"resources":{"limits":{"cpu":"50m","memory":"200Mi"},"requests":{"cpu":"10m","memory":"100Mi"}}}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{"runAsUser":92680},"terminationGracePeriodSeconds":30}},"test":false,"triggers":[{"imageChangeParams":{"automatic":true,"containerNames":["api-key-management-prod-backend"],"from":{"kind":"ImageStreamTag","name":"api-key-management-prod-backend:latest"}},"type":"ImageChange"},{"type":"ConfigChange"}]},"status":{"availableReplicas":0,"latestVersion":0,"observedGeneration":0,"replicas":0,"unavailableReplicas":0,"updatedReplicas":0}}
+
+            '
+    creationTimestamp: '2023-06-26T09:46:46Z'
+    generation: 14
+    labels:
+        app: api-key-management-prod
+        app.kubernetes.io/part-of: api-key-management-prod
+        app.openshift.io/runtime: nodejs
+        env-type: production
+        template: api-key-management-all
+    name: api-key-management-prod-backend
+    namespace: ci-iws
+    resourceVersion: '3175980842'
+    uid: e66ed027-a79a-4da0-a150-a4728d35df6c
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: api-key-management-prod-backend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: api-key-management-prod-backend
+        spec:
+            containers:
+            -   env:
+                -   name: DB_CONNECTION_STRING
+                    valueFrom:
+                        configMapKeyRef:
+                            key: DB_CONNECTION_STRING
+                            name: api-key-management-prod
+                -   name: NODE_ENV
+                    valueFrom:
+                        configMapKeyRef:
+                            key: NODE_ENV
+                            name: api-key-management-prod
+                envFrom:
+                -   configMapRef:
+                        name: api-key-management-prod
+                -   secretRef:
+                        name: iws-auth-secret
+                image: image-registry.openshift-image-registry.svc:5000/ci-iws/api-key-management-prod-backend@sha256:8fea07fbf5c05a4356dc78a928db237efb6439de97e3bf25d927450e3bc5e306
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 300
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: api-key-management-prod-backend
+                ports:
+                -   containerPort: 3030
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 3030
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 100m
+                        memory: 350Mi
+                    requests:
+                        cpu: 10m
+                        memory: 50Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext:
+                runAsUser: 92680
+            terminationGracePeriodSeconds: 30
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - api-key-management-prod-backend
+            from:
+                kind: ImageStreamTag
+                name: api-key-management-prod-backend:latest
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/api-key-management-prod-backend@sha256:8fea07fbf5c05a4356dc78a928db237efb6439de97e3bf25d927450e3bc5e306
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-02-12T19:08:27Z'
+        lastUpdateTime: '2025-02-12T19:08:30Z'
+        message: replication controller "api-key-management-prod-backend-9" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    -   lastTransitionTime: '2025-10-06T15:17:19Z'
+        lastUpdateTime: '2025-10-06T15:17:19Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    details:
+        causes:
+        -   type: ConfigChange
+        message: config change
+    latestVersion: 9
+    observedGeneration: 14
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

@@ -1,0 +1,161 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        app.openshift.io/connects-to: '[{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","name":"oily-orangelo-ticket-portal-api-mock"}]'
+        kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","metadata":{"annotations":{"app.openshift.io/connects-to":"[{\"apiVersion\":\"apps.openshift.io/v1\",\"kind\":\"DeploymentConfig\",\"name\":\"oily-orangelo-ticket-portal-api-mock\"}]"},"labels":{"app":"oily-orangelo-ticket-portal","app.kubernetes.io/part-of":"oily-orangelo-ticket-portal","app.openshift.io/runtime":"nginx","template":"oily-orangelo-frontend"},"name":"oily-orangelo-ticket-portal-frontend","namespace":"ci-iws"},"spec":{"replicas":1,"revisionHistoryLimit":10,"selector":{"deploymentconfig":"oily-orangelo-ticket-portal-frontend"},"strategy":{"activeDeadlineSeconds":21600,"resources":{},"rollingParams":{"intervalSeconds":1,"maxSurge":"25%","maxUnavailable":"25%","timeoutSeconds":600,"updatePeriodSeconds":1},"type":"Rolling"},"template":{"metadata":{"labels":{"deploymentconfig":"oily-orangelo-ticket-portal-frontend"}},"spec":{"containers":[{"image":"oily-orangelo-ticket-portal-frontend:latest","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":8080,"scheme":"HTTP"},"initialDelaySeconds":10,"periodSeconds":50,"successThreshold":1,"timeoutSeconds":1},"name":"oily-orangelo-ticket-portal-frontend","ports":[{"containerPort":8080,"protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/","port":8080,"scheme":"HTTP"},"initialDelaySeconds":5,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1},"resources":{"limits":{"cpu":"10m","memory":"50Mi"},"requests":{"cpu":"1m","memory":"10Mi"}},"volumeMounts":[{"mountPath":"/etc/nginx/conf.d/default.conf","name":"oily-orangelo-ticket-portal","subPath":"nginx.conf"}]}],"dnsPolicy":"ClusterFirst","restartPolicy":"Always","schedulerName":"default-scheduler","securityContext":{},"terminationGracePeriodSeconds":30,"volumes":[{"configMap":{"defaultMode":420,"items":[{"key":"nginx.conf","path":"nginx.conf"}],"name":"oily-orangelo-ticket-portal"},"name":"oily-orangelo-ticket-portal"}]}},"test":false,"triggers":[{"imageChangeParams":{"automatic":true,"containerNames":["oily-orangelo-ticket-portal-frontend"],"from":{"kind":"ImageStreamTag","name":"oily-orangelo-ticket-portal-frontend:latest","namespace":"ci-iws"}},"type":"ImageChange"},{"type":"ConfigChange"}]},"status":{"availableReplicas":0,"latestVersion":0,"observedGeneration":0,"replicas":0,"unavailableReplicas":0,"updatedReplicas":0}}
+
+            '
+    creationTimestamp: '2023-02-23T12:43:49Z'
+    generation: 94
+    labels:
+        app: oily-orangelo-ticket-portal
+        app.kubernetes.io/part-of: oily-orangelo-ticket-portal
+        app.openshift.io/runtime: nginx
+        template: oily-orangelo-frontend
+    name: oily-orangelo-ticket-portal-frontend
+    namespace: ci-iws
+    resourceVersion: '3411014197'
+    uid: a862bb68-40fb-456a-82d3-3dbe17b3a831
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: oily-orangelo-ticket-portal-frontend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: oily-orangelo-ticket-portal-frontend
+        spec:
+            containers:
+            -   image: image-registry.openshift-image-registry.svc:5000/ci-iws/oily-orangelo-ticket-portal-frontend@sha256:583170aabbad056b1fd3646077d0ea9fff476236ccd998bf7f47f2698309940c
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 8080
+                        scheme: HTTP
+                    initialDelaySeconds: 10
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: oily-orangelo-ticket-portal-frontend
+                ports:
+                -   containerPort: 8080
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 8080
+                        scheme: HTTP
+                    initialDelaySeconds: 5
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 10m
+                        memory: 50Mi
+                    requests:
+                        cpu: 1m
+                        memory: 10Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /etc/nginx/conf.d/default.conf
+                    name: oily-orangelo-ticket-portal
+                    subPath: nginx.conf
+                -   mountPath: /var/www/config.js
+                    name: oily-orangelo-ticket-portal
+                    subPath: config.js
+                -   mountPath: /var/www/legal.js
+                    name: iws-legal-notice
+                    subPath: legal.js
+                -   mountPath: /var/www/js/newrelic.js
+                    name: oily-orangelo-ticket-portal
+                    subPath: NEW_RELIC_BROWSER_SCRIPT
+                -   mountPath: /var/www/globalConfig.js
+                    name: global-frontend-config
+                    subPath: globalConfig.js
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext: {}
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: globalConfig.js
+                        path: globalConfig.js
+                    name: global-frontend-config
+                name: global-frontend-config
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: nginx.conf
+                        path: nginx.conf
+                    -   key: config.js
+                        path: config.js
+                    -   key: NEW_RELIC_BROWSER_SCRIPT
+                        path: NEW_RELIC_BROWSER_SCRIPT
+                    name: oily-orangelo-ticket-portal
+                name: oily-orangelo-ticket-portal
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: legal.js
+                        path: legal.js
+                    name: iws-legal-notice
+                name: iws-legal-notice
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - oily-orangelo-ticket-portal-frontend
+            from:
+                kind: ImageStreamTag
+                name: oily-orangelo-ticket-portal-frontend:stable
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/oily-orangelo-ticket-portal-frontend@sha256:583170aabbad056b1fd3646077d0ea9fff476236ccd998bf7f47f2698309940c
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-12-10T11:50:02Z'
+        lastUpdateTime: '2025-12-10T11:50:14Z'
+        message: replication controller "oily-orangelo-ticket-portal-frontend-86"
+            successfully rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    -   lastTransitionTime: '2025-12-10T17:18:33Z'
+        lastUpdateTime: '2025-12-10T17:18:33Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    details:
+        causes:
+        -   type: Manual
+        message: manual change
+    latestVersion: 86
+    observedGeneration: 94
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

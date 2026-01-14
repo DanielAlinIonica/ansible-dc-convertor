@@ -1,0 +1,26 @@
+Workflow:
+# Inside devcontainer shell
+oc login --token=sha256~... --server=https://api.cluster.example:6443................
+
+Check syntax
+ansible-playbook playbook.yml --syntax-check
+
+# Run playbook
+ansible-playbook -i inventory playbook.yml -e "namespace=ci-iws dc_name=pompous-pomelo-prod-backend"
+
+Use update_deployment_trigger script:
+
+python3 update_deployment_trigger.py ci-iws-test
+
+
+install:
+# Inside devcontainer terminal:
+
+pip install ansible openshift kubernetes
+echo 'export PATH=$PATH:$HOME/.local/bin' >> ~/.bashrc
+source ~/.bashrc
+sudo apt-get update
+sudo apt-get install -y ca-certificates
+sudo update-ca-certificates
+
+

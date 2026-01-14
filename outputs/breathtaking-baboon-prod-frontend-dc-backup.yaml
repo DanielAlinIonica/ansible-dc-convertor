@@ -1,0 +1,151 @@
+apiVersion: apps.openshift.io/v1
+kind: DeploymentConfig
+metadata:
+    annotations:
+        app.openshift.io/connects-to: '[{"apiVersion":"apps.openshift.io/v1","kind":"DeploymentConfig","name":"breathtaking-baboon-prod-backend"}]'
+        meta.helm.sh/release-name: breathtaking-baboon-prod
+        meta.helm.sh/release-namespace: ci-iws
+    creationTimestamp: '2024-10-08T17:07:22Z'
+    generation: 9
+    labels:
+        app: breathtaking-baboon-prod
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/part-of: breathtaking-baboon-prod
+        app.openshift.io/runtime: nginx
+        env-type: prod
+        template: breathtaking-baboon-prod
+    name: breathtaking-baboon-prod-frontend
+    namespace: ci-iws
+    resourceVersion: '3352836286'
+    uid: f9eee7c4-a6ab-411f-93bb-bf9b6d737168
+spec:
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+        deploymentconfig: breathtaking-baboon-prod-frontend
+    strategy:
+        activeDeadlineSeconds: 21600
+        resources: {}
+        rollingParams:
+            intervalSeconds: 1
+            maxSurge: 25%
+            maxUnavailable: 25%
+            timeoutSeconds: 600
+            updatePeriodSeconds: 1
+        type: Rolling
+    template:
+        metadata:
+            creationTimestamp: null
+            labels:
+                deploymentconfig: breathtaking-baboon-prod-frontend
+        spec:
+            containers:
+            -   image: image-registry.openshift-image-registry.svc:5000/ci-iws/breathtaking-baboon-prod-frontend@sha256:9ab4adf1a358e69197113f4aa618ff47e5737d14414fbfd6d5abe443e80ec035
+                imagePullPolicy: IfNotPresent
+                livenessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 8080
+                        scheme: HTTP
+                    initialDelaySeconds: 120
+                    periodSeconds: 50
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                name: breathtaking-baboon-prod-frontend
+                ports:
+                -   containerPort: 8080
+                    protocol: TCP
+                readinessProbe:
+                    failureThreshold: 3
+                    httpGet:
+                        path: /
+                        port: 8080
+                        scheme: HTTP
+                    initialDelaySeconds: 5
+                    periodSeconds: 10
+                    successThreshold: 1
+                    timeoutSeconds: 1
+                resources:
+                    limits:
+                        cpu: 10m
+                        memory: 50Mi
+                    requests:
+                        cpu: 1m
+                        memory: 10Mi
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
+                volumeMounts:
+                -   mountPath: /etc/nginx/conf.d/default.conf
+                    name: breathtaking-baboon-prod
+                    subPath: nginx.conf
+                -   mountPath: /var/www/config.js
+                    name: breathtaking-baboon-prod
+                    subPath: config.js
+                -   mountPath: /var/www/legal.js
+                    name: iws-legal-notice
+                    subPath: legal.js
+            dnsPolicy: ClusterFirst
+            restartPolicy: Always
+            schedulerName: default-scheduler
+            securityContext: {}
+            terminationGracePeriodSeconds: 30
+            volumes:
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: nginx.conf
+                        path: nginx.conf
+                    -   key: config.js
+                        path: config.js
+                    name: breathtaking-baboon-prod
+                name: breathtaking-baboon-prod
+            -   configMap:
+                    defaultMode: 420
+                    items:
+                    -   key: legal.js
+                        path: legal.js
+                    name: iws-legal-notice
+                name: iws-legal-notice
+    test: false
+    triggers:
+    -   imageChangeParams:
+            automatic: true
+            containerNames:
+            - breathtaking-baboon-prod-frontend
+            from:
+                kind: ImageStreamTag
+                name: breathtaking-baboon-prod-frontend:latest
+                namespace: ci-iws
+            lastTriggeredImage: image-registry.openshift-image-registry.svc:5000/ci-iws/breathtaking-baboon-prod-frontend@sha256:9ab4adf1a358e69197113f4aa618ff47e5737d14414fbfd6d5abe443e80ec035
+        type: ImageChange
+    -   type: ConfigChange
+status:
+    availableReplicas: 1
+    conditions:
+    -   lastTransitionTime: '2025-10-23T09:42:16Z'
+        lastUpdateTime: '2025-10-23T09:42:21Z'
+        message: replication controller "breathtaking-baboon-prod-frontend-8" successfully
+            rolled out
+        reason: NewReplicationControllerAvailable
+        status: 'True'
+        type: Progressing
+    -   lastTransitionTime: '2025-11-26T15:14:41Z'
+        lastUpdateTime: '2025-11-26T15:14:41Z'
+        message: Deployment config has minimum availability.
+        status: 'True'
+        type: Available
+    details:
+        causes:
+        -   imageTrigger:
+                from:
+                    kind: DockerImage
+                    name: image-registry.openshift-image-registry.svc:5000/ci-iws/breathtaking-baboon-prod-frontend@sha256:9ab4adf1a358e69197113f4aa618ff47e5737d14414fbfd6d5abe443e80ec035
+            type: ImageChange
+        message: image change
+    latestVersion: 8
+    observedGeneration: 9
+    readyReplicas: 1
+    replicas: 1
+    unavailableReplicas: 0
+    updatedReplicas: 1

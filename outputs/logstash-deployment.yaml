@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logstash-deployment
+  namespace: ci-iws
+  labels: {}
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: logstash
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        app: logstash
+    spec:
+      containers:
+        - envFrom:
+            - configMapRef:
+                name: proxy-settings
+          image: image-registry.openshift-image-registry.svc:5000/ci-iws/nr-logstash:latest
+          imagePullPolicy: IfNotPresent
+          name: logstash
+          ports:
+            - containerPort: 5044
+              protocol: TCP
+          resources:
+            limits:
+              cpu: '1'
+              memory: 1Gi
+            requests:
+              cpu: 50m
+              memory: 1Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /usr/share/logstash/pipeline
+              name: logstash-config
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - configMap:
+            defaultMode: 420
+            name: logstash-config
+          name: logstash-config
